@@ -1,0 +1,79 @@
+{
+  "referenceSize": [
+    900,
+    1600
+  ],
+  "start": [
+    0,
+    0
+  ],
+  "actors": [
+    {
+      "name": "Upper_Greeter_4Frames.png",
+      "position": [
+        655,
+        463
+      ],
+      "cell": [
+        127,
+        109
+      ],
+      "frames": 4
+    },
+    {
+      "name": "Occluder_Wave_Balcony.png",
+      "position": [
+        637,
+        550
+      ]
+    },
+    {
+      "name": "Queue_Seal_1.png",
+      "position": [
+        17,
+        1089
+      ]
+    },
+    {
+      "name": "Queue_Seal_2.png",
+      "position": [
+        115,
+        1137
+      ]
+    },
+    {
+      "name": "Queue_Seal_3.png",
+      "position": [
+        193,
+        1104
+      ]
+    },
+    {
+      "name": "Queue_Seal_4.png",
+      "position": [
+        280,
+        1135
+      ]
+    },
+    {
+      "name": "Fan_Only.png",
+      "position": [
+        565,
+        1004
+      ],
+      "pivotPxInPNG": [
+        59,
+        95
+      ],
+      "movement": "rotate only"
+    },
+    {
+      "name": "Boss_Body_Static.png",
+      "position": [
+        565,
+        1004
+      ],
+      "movement": "fixed"
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+[
+  {
+    "file": "00_Factory_Static.png",
+    "contentRect": [
+      0,
+      0,
+      900,
+      1600
+    ],
+    "textureSize": [
+      900,
+      1600
+    ]
+  },
+  {
+    "file": "Cloud_1.png",
+    "contentRect": [
+      0,
+      0,
+      243,
+      89
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Cloud_2.png",
+    "contentRect": [
+      0,
+      0,
+      202,
+      74
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Cloud_3.png",
+    "contentRect": [
+      0,
+      0,
+      188,
+      69
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Crane_4Frames.png",
+    "contentRect": [
+      0,
+      0,
+      328,
+      52
+    ],
+    "textureSize": [
+      512,
+      64
+    ]
+  },
+  {
+    "file": "Ground_Courier_4Frames.png",
+    "contentRect": [
+      0,
+      0,
+      396,
+      112
+    ],
+    "textureSize": [
+      512,
+      128
+    ]
+  },
+  {
+    "file": "Occluder_Wave_Balcony.png",
+    "contentRect": [
+      0,
+      0,
+      138,
+      36
+    ],
+    "textureSize": [
+      256,
+      64
+    ]
+  },
+  {
+    "file": "Paper_Diagonal.png",
+    "contentRect": [
+      0,
+      0,
+      163,
+      126
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Paper_Left_Long.png",
+    "contentRect": [
+      0,
+      0,
+      306,
+      281
+    ],
+    "textureSize": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "Paper_Left_Wind.png",
+    "contentRect": [
+      0,
+      0,
+      198,
+      133
+    ],
+    "textureSize": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "Paper_Press.png",
+    "contentRect": [
+      0,
+      0,
+      248,
+      248
+    ],
+    "textureSize": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "Paper_Upper_Behind.png",
+    "contentRect": [
+      0,
+      0,
+      142,
+      100
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Paper_Upper_Main.png",
+    "contentRect": [
+      0,
+      0,
+      363,
+      229
+    ],
+    "textureSize": [
+      512,
+      256
+    ]
+  },
+  {
+    "file": "Paper_Upper_Right.png",
+    "contentRect": [
+      0,
+      0,
+      211,
+      120
+    ],
+    "textureSize": [
+      256,
+      128
+    ]
+  },
+  {
+    "file": "Press_Lip.png",
+    "contentRect": [
+      0,
+      0,
+      256,
+      64
+    ],
+    "textureSize": [
+      256,
+      64
+    ]
+  },
+  {
+    "file": "Queue_Seal_1.png",
+    "contentRect": [
+      0,
+      0,
+      131,
+      223
+    ],
+    "textureSize": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "Queue_Seal_2.png",
+    "contentRect": [
+      0,
+      0,
+      119,
+      159
+    ],
+    "textureSize": [
+      128,
+      256
+    ]
+  },
+  {
+    "file": "Queue_Seal_3.png",
+    "contentRect": [
+      0,
+      0,
+      121,
+      179
+    ],
+    "textureSize": [
+      128,
+      256
+    ]
+  },
+  {
+    "file": "Queue_Seal_4.png",
+    "contentRect": [
+      0,
+      0,
+      102,
+      135
+    ],
+    "textureSize": [
+      128,
+      256
+    ]
+  },
+  {
+    "file": "Stamp_Body.png",
+    "contentRect": [
+      0,
+      0,
+      68,
+      68
+    ],
+    "textureSize": [
+      128,
+      128
+    ]
+  },
+  {
+    "file": "Stamp_Imprint.png",
+    "contentRect": [
+      0,
+      0,
+      65,
+      32
+    ],
+    "textureSize": [
+      128,
+      32
+    ]
+  },
+  {
+    "file": "Start_Button_Blank.png",
+    "contentRect": [
+      0,
+      0,
+      296,
+      74
+    ],
+    "textureSize": [
+      512,
+      128
+    ]
+  },
+  {
+    "file": "Title.png",
+    "contentRect": [
+      0,
+      0,
+      646,
+      323
+    ],
+    "textureSize": [
+      1024,
+      512
+    ]
+  },
+  {
+    "file": "Upper_Greeter_4Frames.png",
+    "contentRect": [
+      0,
+      0,
+      508,
+      109
+    ],
+    "textureSize": [
+      512,
+      128
+    ]
+  },
+  {
+    "file": "Upper_Rail_Occluder.png",
+    "contentRect": [
+      0,
+      0,
+      76,
+      43
+    ],
+    "textureSize": [
+      128,
+      64
+    ]
+  },
+  {
+    "file": "Upper_Reader_4Frames.png",
+    "contentRect": [
+      0,
+      0,
+      292,
+      83
+    ],
+    "textureSize": [
+      512,
+      128
+    ]
+  },
+  {
+    "file": "Boss_Body_Static.png",
+    "contentRect": [
+      0,
+      0,
+      181,
+      174
+    ],
+    "textureSize": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "Fan_Only.png",
+    "contentRect": [
+      0,
+      0,
+      181,
+      174
+    ],
+    "textureSize": [
+      256,
+      256
+    ]
+  }
+]

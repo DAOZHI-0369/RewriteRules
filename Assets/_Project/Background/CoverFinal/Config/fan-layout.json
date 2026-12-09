@@ -1,0 +1,35 @@
+{
+  "coverReferenceSizePx": [
+    900,
+    1600
+  ],
+  "bothLayersTopLeftScreenPx": [
+    565,
+    1004
+  ],
+  "textureSizePx": [
+    256,
+    256
+  ],
+  "activeRectTopLeftPx": [
+    0,
+    0,
+    181,
+    174
+  ],
+  "pivotOnFanTopLeftPx": [
+    59,
+    95
+  ],
+  "fanUnityPivotNormalized": [
+    0.23046875,
+    0.62890625
+  ],
+  "periodSec": 1.6666666666666667,
+  "rotationAmplitudeDegrees": 8.2,
+  "zBackToFront": [
+    "Fan_Only.png",
+    "Boss_Body_Static.png"
+  ],
+  "replace": "Ground_Fan_Clerk_4Frames.png only"
+}

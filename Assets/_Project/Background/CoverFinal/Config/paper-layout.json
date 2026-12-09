@@ -1,0 +1,100 @@
+{
+  "size": [
+    900,
+    1600
+  ],
+  "coordinates": "top-left, source pixels",
+  "layers": [
+    {
+      "file": "Paper_Upper_Main.png",
+      "position": [
+        411,
+        372
+      ],
+      "size": [
+        363,
+        229
+      ],
+      "anchorPxInPNG": [
+        337,
+        45
+      ]
+    },
+    {
+      "file": "Paper_Upper_Right.png",
+      "position": [
+        713,
+        488
+      ],
+      "size": [
+        211,
+        120
+      ],
+      "anchorPxInPNG": [
+        182,
+        29
+      ]
+    },
+    {
+      "file": "Paper_Upper_Behind.png",
+      "position": [
+        571,
+        513
+      ],
+      "size": [
+        142,
+        100
+      ],
+      "anchorPxInPNG": [
+        104,
+        28
+      ]
+    },
+    {
+      "file": "Paper_Left_Long.png",
+      "position": [
+        -24,
+        722
+      ],
+      "size": [
+        306,
+        281
+      ],
+      "anchorPxInPNG": [
+        277,
+        29
+      ]
+    },
+    {
+      "file": "Paper_Left_Wind.png",
+      "position": [
+        -11,
+        633
+      ],
+      "size": [
+        198,
+        133
+      ],
+      "anchorPxInPNG": [
+        167,
+        80
+      ]
+    },
+    {
+      "file": "Paper_Diagonal.png",
+      "position": [
+        333,
+        610
+      ],
+      "size": [
+        163,
+        126
+      ],
+      "anchorPxInPNG": [
+        156,
+        23
+      ]
+    }
+  ],
+  "static": "00_Factory_Static.png"
+}

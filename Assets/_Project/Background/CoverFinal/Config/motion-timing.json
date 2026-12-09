@@ -1,0 +1,38 @@
+{
+  "loopSeconds": 10,
+  "previewFPS": 24,
+  "paper": {
+    "upperPeriodSeconds": 5,
+    "foregroundPeriodSeconds": 5,
+    "foregroundPhaseAdvanceSeconds": 0.45,
+    "phaseEvents": [
+      {
+        "t": 0.18,
+        "event": "start feed"
+      },
+      {
+        "t": 1.58,
+        "event": "full paper"
+      },
+      {
+        "t": 2.49,
+        "event": "stamp descends"
+      },
+      {
+        "t": 2.82,
+        "event": "imprint visible"
+      },
+      {
+        "t": 3.75,
+        "event": "withdraw paper"
+      },
+      {
+        "t": 4.83,
+        "event": "paper fully hidden"
+      }
+    ]
+  },
+  "characterTiming": "upper-timing.json",
+  "fanTiming": "fan-layout.json",
+  "previewSHA256": "9da495d17bfe8470dce7031e8e38526439f45e697466f097812626222e6c0cf7"
+}
