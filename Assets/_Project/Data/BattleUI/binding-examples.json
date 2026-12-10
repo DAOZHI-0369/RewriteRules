@@ -1,0 +1,70 @@
+{
+  "note": "仅验收样例。ID 映射到项目定义，不作数值配置。",
+  "initial": [
+    {
+      "slotId": "Action1",
+      "skillId": "example.basic",
+      "text": "普攻",
+      "available": true
+    },
+    {
+      "slotId": "Action2",
+      "skillId": "example.heavy",
+      "text": "重斩",
+      "available": true
+    },
+    {
+      "slotId": "Action3",
+      "skillId": "example.break",
+      "text": "破版",
+      "available": true
+    },
+    {
+      "slotId": "Action4",
+      "skillId": "example.prepare",
+      "text": "整备",
+      "available": true
+    }
+  ],
+  "replaceSecondSlot": {
+    "slotId": "Action2",
+    "previousSkillId": "example.heavy",
+    "newSkillId": "example.inkSlash",
+    "newText": "泼墨斩",
+    "expectedClickDispatch": "example.inkSlash"
+  },
+  "intentView": {
+    "initial": {
+      "visible": false,
+      "text": ""
+    },
+    "debugUnlocked": {
+      "visible": true,
+      "text": "连击"
+    },
+    "invalidated": {
+      "visible": false,
+      "text": ""
+    }
+  },
+  "actualHpDeltaCases": [
+    {
+      "unit": "enemy",
+      "before": 15,
+      "after": 11,
+      "float": "−4"
+    },
+    {
+      "unit": "player",
+      "before": 36,
+      "after": 38,
+      "float": "+2"
+    },
+    {
+      "unit": "player",
+      "before": 42,
+      "after": 42,
+      "float": null
+    }
+  ]
+}

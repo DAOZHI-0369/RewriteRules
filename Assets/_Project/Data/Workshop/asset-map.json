@@ -1,0 +1,19 @@
+{
+  "04_letterpress": "Assets/_Project/Art/Backgrounds/04_letterpress.jpg",
+  "ft_frame": "Assets/_Project/Art/UI/Workshop/ft_frame.png",
+  "ft_paper": "Assets/_Project/Art/UI/Workshop/ft_paper.png",
+  "ft_pass": "Assets/_Project/Art/UI/Workshop/ft_pass.png",
+  "ft_press_dim": "Assets/_Project/Art/UI/Workshop/ft_press_dim.png",
+  "ft_press_down": "Assets/_Project/Art/UI/Workshop/ft_press_down.png",
+  "ft_press_ready": "Assets/_Project/Art/UI/Workshop/ft_press_ready.png",
+  "ft_slug": "Assets/_Project/Art/UI/Workshop/ft_slug.png",
+  "ft_slug_dim": "Assets/_Project/Art/UI/Workshop/ft_slug_dim.png",
+  "ft_tray": "Assets/_Project/Art/UI/Workshop/ft_tray.png",
+  "stamp_red": "Assets/_Project/Art/UI/Workshop/stamp_red.png",
+  "type_condition": "Assets/_Project/Art/UI/Workshop/type_condition.png",
+  "type_effect": "Assets/_Project/Art/UI/Workshop/type_effect.png",
+  "type_target": "Assets/_Project/Art/UI/Workshop/type_target.png",
+  "slot_bed_warm": "Assets/_Project/Art/UI/Workshop/slot_bed_warm.png",
+  "slot_deep_idle": "Assets/_Project/Art/UI/Workshop/slot_deep_idle.png",
+  "slot_deep_selected": "Assets/_Project/Art/UI/Workshop/slot_deep_selected.png"
+}

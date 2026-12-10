@@ -1,0 +1,505 @@
+{
+  "referenceCanvas": [
+    900,
+    1600
+  ],
+  "coordinates": "top-left origin; rect=[x,y,width,height]; use project safe-area policy",
+  "layerOrder": [
+    "arena_hall",
+    "arena_shadow",
+    "characters",
+    "world_damage_numbers",
+    "header_bar",
+    "enemy_label_bg",
+    "enemy_intent_field_bg",
+    "action_console",
+    "types_chase",
+    "status_button_bg",
+    "player_label_bg",
+    "typeface_state_images",
+    "dynamic_text_and_meters"
+  ],
+  "sprites": {
+    "arena_hall": {
+      "file": "arena_hall.png",
+      "textureWH": [
+        1024,
+        1024
+      ],
+      "referenceRect": [
+        0,
+        128,
+        900,
+        998
+      ]
+    },
+    "header_bar": {
+      "file": "header_bar.png",
+      "textureWH": [
+        1024,
+        128
+      ],
+      "referenceRect": [
+        0,
+        0,
+        900,
+        128
+      ]
+    },
+    "action_console": {
+      "file": "action_console.png",
+      "textureWH": [
+        1024,
+        512
+      ],
+      "referenceRect": [
+        0,
+        1126,
+        900,
+        474
+      ]
+    },
+    "types_chase": {
+      "file": "types_chase.png",
+      "textureWH": [
+        1024,
+        256
+      ],
+      "referenceRect": [
+        50,
+        1291,
+        801,
+        195
+      ]
+    },
+    "status_button_bg": {
+      "file": "status_button_bg.png",
+      "textureWH": [
+        256,
+        128
+      ],
+      "referenceRect": [
+        56,
+        1172,
+        135,
+        70
+      ]
+    },
+    "player_label_bg": {
+      "file": "player_label_bg.png",
+      "textureWH": [
+        1024,
+        128
+      ],
+      "referenceRect": [
+        221,
+        1172,
+        623,
+        73
+      ]
+    },
+    "enemy_label_bg": {
+      "file": "enemy_label_bg.png",
+      "textureWH": [
+        512,
+        128
+      ],
+      "referenceRect": [
+        465,
+        199,
+        356,
+        96
+      ]
+    },
+    "enemy_intent_field_bg": {
+      "file": "enemy_intent_field_bg.png",
+      "textureWH": [
+        256,
+        128
+      ],
+      "referenceRect": [
+        664,
+        216,
+        141,
+        61
+      ]
+    },
+    "warm_typeface_normal": {
+      "file": "warm_typeface_normal.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        71,
+        1321,
+        170,
+        134
+      ]
+    },
+    "warm_typeface_pressed": {
+      "file": "warm_typeface_pressed.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        71,
+        1321,
+        170,
+        134
+      ]
+    },
+    "warm_typeface_disabled": {
+      "file": "warm_typeface_disabled.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        71,
+        1321,
+        170,
+        134
+      ]
+    },
+    "wood_typeface_normal": {
+      "file": "wood_typeface_normal.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        267,
+        1321,
+        170,
+        134
+      ]
+    },
+    "wood_typeface_pressed": {
+      "file": "wood_typeface_pressed.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        267,
+        1321,
+        170,
+        134
+      ]
+    },
+    "wood_typeface_disabled": {
+      "file": "wood_typeface_disabled.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        267,
+        1321,
+        170,
+        134
+      ]
+    },
+    "pale_typeface_normal": {
+      "file": "pale_typeface_normal.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        659,
+        1321,
+        170,
+        134
+      ]
+    },
+    "pale_typeface_pressed": {
+      "file": "pale_typeface_pressed.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        659,
+        1321,
+        170,
+        134
+      ]
+    },
+    "pale_typeface_disabled": {
+      "file": "pale_typeface_disabled.png",
+      "textureWH": [
+        256,
+        256
+      ],
+      "referenceRect": [
+        659,
+        1321,
+        170,
+        134
+      ]
+    },
+    "fallback_player_idle": {
+      "file": "fallback_player_idle.png",
+      "textureWH": [
+        512,
+        512
+      ],
+      "referenceRect": [
+        51,
+        619,
+        512,
+        512
+      ],
+      "footAnchorInTextureTopLeft": [
+        256,
+        492
+      ],
+      "visibleSize": [
+        315,
+        367
+      ],
+      "optional": true
+    },
+    "fallback_enemy_idle": {
+      "file": "fallback_enemy_idle.png",
+      "textureWH": [
+        512,
+        512
+      ],
+      "referenceRect": [
+        315,
+        234,
+        512,
+        512
+      ],
+      "footAnchorInTextureTopLeft": [
+        256,
+        492
+      ],
+      "visibleSize": [
+        313,
+        309
+      ],
+      "optional": true
+    },
+    "arena_shadow": {
+      "file": "arena_shadow.png",
+      "textureWH": [
+        512,
+        128
+      ],
+      "optional": true,
+      "playerReferenceRect": [
+        131,
+        1077,
+        353,
+        74
+      ],
+      "enemyReferenceRect": [
+        404,
+        692,
+        335,
+        74
+      ]
+    }
+  },
+  "fighters": {
+    "playerFootAnchor": [
+      307,
+      1111
+    ],
+    "enemyFootAnchor": [
+      571,
+      726
+    ]
+  },
+  "labels": {
+    "stage": {
+      "at": [
+        51,
+        64
+      ],
+      "anchor": "left-middle",
+      "size": 38,
+      "color": "#fff9ee"
+    },
+    "round": {
+      "at": [
+        851,
+        64
+      ],
+      "anchor": "right-middle",
+      "size": 29,
+      "color": "#fff9ee"
+    },
+    "enemyName": {
+      "at": [
+        481,
+        225
+      ],
+      "anchor": "left-middle",
+      "size": 29,
+      "color": "#1c1916"
+    },
+    "enemyHpNumber": {
+      "at": [
+        644,
+        226
+      ],
+      "anchor": "right-middle",
+      "size": 25,
+      "color": "#1c1916"
+    },
+    "enemyIntent": {
+      "rect": [
+        672,
+        221,
+        125,
+        51
+      ],
+      "align": "center",
+      "targetSize": 27,
+      "minSuggested": 21,
+      "defaultText": ""
+    },
+    "playerName": {
+      "at": [
+        236,
+        1195
+      ],
+      "anchor": "left-middle",
+      "size": 30,
+      "color": "#231c17"
+    },
+    "playerHpNumber": {
+      "at": [
+        826,
+        1195
+      ],
+      "anchor": "right-middle",
+      "size": 26,
+      "color": "#231c17"
+    },
+    "status": {
+      "at": [
+        123,
+        1204
+      ],
+      "anchor": "center",
+      "size": 28,
+      "color": "#fff6e5"
+    }
+  },
+  "healthBars": {
+    "player": {
+      "rect": [
+        236,
+        1225,
+        590,
+        8
+      ],
+      "track": "#bbaa8c",
+      "fill": "#434838"
+    },
+    "enemy": {
+      "rect": [
+        481,
+        260,
+        164,
+        9
+      ],
+      "track": "#c9b99f",
+      "fill": "#723e31"
+    }
+  },
+  "slots": [
+    {
+      "id": "Action1",
+      "hitRect": [
+        64,
+        1310,
+        184,
+        156
+      ],
+      "faceRect": [
+        71,
+        1321,
+        170,
+        134
+      ],
+      "textCenter": [
+        156,
+        1381
+      ],
+      "textSize": 39,
+      "skin": "warm"
+    },
+    {
+      "id": "Action2",
+      "hitRect": [
+        260,
+        1310,
+        184,
+        156
+      ],
+      "faceRect": [
+        267,
+        1321,
+        170,
+        134
+      ],
+      "textCenter": [
+        352,
+        1381
+      ],
+      "textSize": 39,
+      "skin": "wood"
+    },
+    {
+      "id": "Action3",
+      "hitRect": [
+        456,
+        1310,
+        184,
+        156
+      ],
+      "faceRect": [
+        463,
+        1321,
+        170,
+        134
+      ],
+      "textCenter": [
+        548,
+        1381
+      ],
+      "textSize": 39,
+      "skin": "wood"
+    },
+    {
+      "id": "Action4",
+      "hitRect": [
+        652,
+        1310,
+        184,
+        156
+      ],
+      "faceRect": [
+        659,
+        1321,
+        170,
+        134
+      ],
+      "textCenter": [
+        744,
+        1381
+      ],
+      "textSize": 39,
+      "skin": "pale"
+    }
+  ],
+  "hitTest": "Only input targets receive raycasts; decorative sprites and empty intent field do not."
+}

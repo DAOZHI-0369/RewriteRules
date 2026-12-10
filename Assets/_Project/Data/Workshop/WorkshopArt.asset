@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 005ddaff8f99490daf45a18b2ad09548, type: 3}
+  m_Name: WorkshopArt
+  m_EditorClassIdentifier: 
+  keys:
+  - 04_letterpress
+  - ft_frame
+  - ft_paper
+  - ft_pass
+  - ft_press_dim
+  - ft_press_down
+  - ft_press_ready
+  - ft_slug
+  - ft_slug_dim
+  - ft_tray
+  - stamp_red
+  - type_condition
+  - type_effect
+  - type_target
+  - slot_bed_warm
+  - slot_deep_idle
+  - slot_deep_selected
+  textures:
+  - {fileID: 2800000, guid: 01ad464f7b314177b03496f3bea4a5af, type: 3}
+  - {fileID: 2800000, guid: 50637e8015b448fca0b4f178f44a324b, type: 3}
+  - {fileID: 2800000, guid: 872b0a4add604ecdb6b3e07a91c2cdb7, type: 3}
+  - {fileID: 2800000, guid: e5a20251ae304eedb9a7842cd2393572, type: 3}
+  - {fileID: 2800000, guid: 4c4461bbdd874ee3a297a03d51ec6177, type: 3}
+  - {fileID: 2800000, guid: 39f9dd4c96ba41ba8313a6cd6ddd1693, type: 3}
+  - {fileID: 2800000, guid: 2fd24702bfe1416e8c47fc474269f687, type: 3}
+  - {fileID: 2800000, guid: 5c78ac54307c46b2a980a53e0647fe20, type: 3}
+  - {fileID: 2800000, guid: f86f04d7c4864306bffd6701ecf06932, type: 3}
+  - {fileID: 2800000, guid: 2098dcb3044b4690bd9783831635479c, type: 3}
+  - {fileID: 2800000, guid: 02b30edbe0424186ad650066bb42c93d, type: 3}
+  - {fileID: 2800000, guid: 55828eef29084d83ad25bb76daa49759, type: 3}
+  - {fileID: 2800000, guid: 2aa00255e9c540f0abd8d85838bdd732, type: 3}
+  - {fileID: 2800000, guid: 1aa9e07e5342445f9aa688e257dc6c67, type: 3}
+  - {fileID: 2800000, guid: f25b5bb9275555541b992030005f5d47, type: 3}
+  - {fileID: 2800000, guid: e9b8ce45c2ae04445bdf44097b20b764, type: 3}
+  - {fileID: 2800000, guid: ac556a4bda8451945959212eb41254a2, type: 3}

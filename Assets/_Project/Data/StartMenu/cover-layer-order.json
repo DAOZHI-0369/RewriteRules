@@ -1,0 +1,818 @@
+{
+  "version": "final",
+  "referenceSize": [
+    900,
+    1600
+  ],
+  "space": "top-left reference pixels; rectangles ignore padding except where explicitly noted",
+  "mainTitle": "打不过就改规则",
+  "layers": [
+    {
+      "file": "00_Factory_Static.png",
+      "contentRect": [
+        0,
+        0,
+        900,
+        1600
+      ],
+      "textureSize": [
+        900,
+        1600
+      ],
+      "position": [
+        0,
+        0
+      ],
+      "displayContentSize": [
+        900,
+        1600
+      ],
+      "group": "World",
+      "zBackToFront": 0,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/00_Factory_Static.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/00_Factory_Static.asset"
+    },
+    {
+      "file": "Cloud_1.png",
+      "contentRect": [
+        0,
+        0,
+        243,
+        89
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        22,
+        303
+      ],
+      "displayContentSize": [
+        243,
+        89
+      ],
+      "group": "World",
+      "zBackToFront": 11,
+      "swingAmplitudePx": [
+        43,
+        4
+      ],
+      "periodSec": 10,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Cloud_1.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Cloud_1.asset"
+    },
+    {
+      "file": "Cloud_2.png",
+      "contentRect": [
+        0,
+        0,
+        202,
+        74
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        724,
+        206
+      ],
+      "displayContentSize": [
+        202,
+        74
+      ],
+      "group": "World",
+      "zBackToFront": 12,
+      "swingAmplitudePx": [
+        38,
+        8
+      ],
+      "periodSec": 10,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Cloud_2.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Cloud_2.asset"
+    },
+    {
+      "file": "Cloud_3.png",
+      "contentRect": [
+        0,
+        0,
+        188,
+        69
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        9,
+        965
+      ],
+      "displayContentSize": [
+        188,
+        69
+      ],
+      "group": "World",
+      "zBackToFront": 13,
+      "swingAmplitudePx": [
+        46,
+        5
+      ],
+      "periodSec": 10,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Cloud_3.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Cloud_3.asset"
+    },
+    {
+      "file": "Crane_4Frames.png",
+      "contentRect": [
+        0,
+        0,
+        328,
+        52
+      ],
+      "textureSize": [
+        512,
+        64
+      ],
+      "position": [
+        1050,
+        116
+      ],
+      "displayContentSize": [
+        82,
+        52
+      ],
+      "group": "World",
+      "zBackToFront": 20,
+      "cell": [
+        82,
+        52
+      ],
+      "frames": 4,
+      "note": "Instantiate three copies, spacing = [-65,+34] per copy, scale factors [1,.86,.72], move left 116px/s; wing frames [0,1,2,3,1] at 7fps.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Crane_4Frames.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Crane_4Frames.asset"
+    },
+    {
+      "file": "Paper_Upper_Main.png",
+      "contentRect": [
+        0,
+        0,
+        363,
+        229
+      ],
+      "textureSize": [
+        512,
+        256
+      ],
+      "position": [
+        411,
+        372
+      ],
+      "displayContentSize": [
+        363,
+        229
+      ],
+      "group": "World",
+      "zBackToFront": 30,
+      "pivotPxInPNG": [
+        337,
+        45
+      ],
+      "paperPhaseRadians": 0.0,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Upper_Main.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Upper_Main.asset"
+    },
+    {
+      "file": "Paper_Upper_Right.png",
+      "contentRect": [
+        0,
+        0,
+        211,
+        120
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        713,
+        488
+      ],
+      "displayContentSize": [
+        211,
+        120
+      ],
+      "group": "World",
+      "zBackToFront": 31,
+      "pivotPxInPNG": [
+        182,
+        29
+      ],
+      "paperPhaseRadians": 0.63,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Upper_Right.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Upper_Right.asset"
+    },
+    {
+      "file": "Paper_Upper_Behind.png",
+      "contentRect": [
+        0,
+        0,
+        142,
+        100
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        571,
+        513
+      ],
+      "displayContentSize": [
+        142,
+        100
+      ],
+      "group": "World",
+      "zBackToFront": 32,
+      "pivotPxInPNG": [
+        104,
+        28
+      ],
+      "paperPhaseRadians": 1.26,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Upper_Behind.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Upper_Behind.asset"
+    },
+    {
+      "file": "Paper_Left_Long.png",
+      "contentRect": [
+        0,
+        0,
+        306,
+        281
+      ],
+      "textureSize": [
+        512,
+        512
+      ],
+      "position": [
+        -24,
+        722
+      ],
+      "displayContentSize": [
+        306,
+        281
+      ],
+      "group": "World",
+      "zBackToFront": 33,
+      "pivotPxInPNG": [
+        277,
+        29
+      ],
+      "paperPhaseRadians": 1.8900000000000001,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Left_Long.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Left_Long.asset"
+    },
+    {
+      "file": "Paper_Left_Wind.png",
+      "contentRect": [
+        0,
+        0,
+        198,
+        133
+      ],
+      "textureSize": [
+        256,
+        256
+      ],
+      "position": [
+        -11,
+        633
+      ],
+      "displayContentSize": [
+        198,
+        133
+      ],
+      "group": "World",
+      "zBackToFront": 34,
+      "pivotPxInPNG": [
+        167,
+        80
+      ],
+      "paperPhaseRadians": 2.52,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Left_Wind.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Left_Wind.asset"
+    },
+    {
+      "file": "Paper_Diagonal.png",
+      "contentRect": [
+        0,
+        0,
+        163,
+        126
+      ],
+      "textureSize": [
+        256,
+        128
+      ],
+      "position": [
+        333,
+        610
+      ],
+      "displayContentSize": [
+        163,
+        126
+      ],
+      "group": "World",
+      "zBackToFront": 35,
+      "pivotPxInPNG": [
+        156,
+        23
+      ],
+      "paperPhaseRadians": 3.15,
+      "note": "Applied only to this transparent layer. Use pin at source edge; section farther from anchor bends more.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Diagonal.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Diagonal.asset"
+    },
+    {
+      "file": "Upper_Reader_4Frames.png",
+      "contentRect": [
+        0,
+        0,
+        292,
+        83
+      ],
+      "textureSize": [
+        512,
+        128
+      ],
+      "position": [
+        461,
+        698
+      ],
+      "displayContentSize": [
+        73,
+        83
+      ],
+      "group": "World",
+      "zBackToFront": 40,
+      "cell": [
+        73,
+        83
+      ],
+      "frames": 4,
+      "drawClipTopLeftPx": [
+        0,
+        12,
+        73,
+        68
+      ],
+      "note": "Preview uses only this cropped strip behind the floor rail.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Upper_Reader_4Frames.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Upper_Reader_4Frames.asset"
+    },
+    {
+      "file": "Upper_Rail_Occluder.png",
+      "contentRect": [
+        0,
+        0,
+        76,
+        43
+      ],
+      "textureSize": [
+        128,
+        64
+      ],
+      "position": [
+        464,
+        758
+      ],
+      "displayContentSize": [
+        76,
+        43
+      ],
+      "group": "World",
+      "zBackToFront": 41,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Upper_Rail_Occluder.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Upper_Rail_Occluder.asset"
+    },
+    {
+      "file": "Paper_Press.png",
+      "contentRect": [
+        0,
+        0,
+        248,
+        248
+      ],
+      "textureSize": [
+        256,
+        256
+      ],
+      "position": [
+        329,
+        1001
+      ],
+      "displayContentSize": [
+        248,
+        248
+      ],
+      "group": "World",
+      "zBackToFront": 45,
+      "clipBelowScreenY": 1044,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Paper_Press.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Paper_Press.asset"
+    },
+    {
+      "file": "Stamp_Imprint.png",
+      "contentRect": [
+        0,
+        0,
+        65,
+        32
+      ],
+      "textureSize": [
+        128,
+        32
+      ],
+      "position": [
+        446,
+        1101
+      ],
+      "displayContentSize": [
+        65,
+        32
+      ],
+      "group": "World",
+      "zBackToFront": 46,
+      "childOf": "Paper_Press.png",
+      "localTopLeftPx": [
+        117,
+        100
+      ],
+      "startsHidden": true,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Stamp_Imprint.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Stamp_Imprint.asset"
+    },
+    {
+      "file": "Press_Lip.png",
+      "contentRect": [
+        0,
+        0,
+        256,
+        64
+      ],
+      "textureSize": [
+        256,
+        64
+      ],
+      "position": [
+        373,
+        998
+      ],
+      "displayContentSize": [
+        256,
+        64
+      ],
+      "group": "World",
+      "zBackToFront": 47,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Press_Lip.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Press_Lip.asset"
+    },
+    {
+      "file": "Stamp_Body.png",
+      "contentRect": [
+        0,
+        0,
+        68,
+        68
+      ],
+      "textureSize": [
+        128,
+        128
+      ],
+      "position": [
+        455,
+        1017
+      ],
+      "displayContentSize": [
+        68,
+        68
+      ],
+      "group": "World",
+      "zBackToFront": 48,
+      "startsHidden": true,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Stamp_Body.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Stamp_Body.asset"
+    },
+    {
+      "file": "Upper_Greeter_4Frames.png",
+      "contentRect": [
+        0,
+        0,
+        508,
+        109
+      ],
+      "textureSize": [
+        512,
+        128
+      ],
+      "position": [
+        655,
+        463
+      ],
+      "displayContentSize": [
+        127,
+        109
+      ],
+      "group": "World",
+      "zBackToFront": 51,
+      "cell": [
+        127,
+        109
+      ],
+      "frames": 4,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Upper_Greeter_4Frames.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Upper_Greeter_4Frames.asset"
+    },
+    {
+      "file": "Occluder_Wave_Balcony.png",
+      "contentRect": [
+        0,
+        0,
+        138,
+        36
+      ],
+      "textureSize": [
+        256,
+        64
+      ],
+      "position": [
+        637,
+        550
+      ],
+      "displayContentSize": [
+        138,
+        36
+      ],
+      "group": "World",
+      "zBackToFront": 52,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Occluder_Wave_Balcony.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Occluder_Wave_Balcony.asset"
+    },
+    {
+      "file": "Fan_Only.png",
+      "contentRect": [
+        0,
+        0,
+        181,
+        174
+      ],
+      "textureSize": [
+        256,
+        256
+      ],
+      "position": [
+        565,
+        1004
+      ],
+      "displayContentSize": [
+        181,
+        174
+      ],
+      "group": "World",
+      "zBackToFront": 53,
+      "pivotPxInPNG": [
+        59,
+        95
+      ],
+      "periodSec": 1.666667,
+      "rotationDegrees": "8.2*sin(2*pi*0.6*t)+0.7*sin(2*pi*1.2*t)",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Fan_Only.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Fan_Only.asset"
+    },
+    {
+      "file": "Boss_Body_Static.png",
+      "contentRect": [
+        0,
+        0,
+        181,
+        174
+      ],
+      "textureSize": [
+        256,
+        256
+      ],
+      "position": [
+        565,
+        1004
+      ],
+      "displayContentSize": [
+        181,
+        174
+      ],
+      "group": "World",
+      "zBackToFront": 54,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Boss_Body_Static.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Boss_Body_Static.asset"
+    },
+    {
+      "file": "Queue_Seal_4.png",
+      "contentRect": [
+        0,
+        0,
+        102,
+        135
+      ],
+      "textureSize": [
+        128,
+        256
+      ],
+      "position": [
+        280,
+        1135
+      ],
+      "displayContentSize": [
+        102,
+        135
+      ],
+      "group": "World",
+      "zBackToFront": 55,
+      "hopHeightPx": 13,
+      "periodSec": 3.33,
+      "phaseDelaySec": 0.48,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Queue_Seal_4.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Queue_Seal_4.asset"
+    },
+    {
+      "file": "Queue_Seal_3.png",
+      "contentRect": [
+        0,
+        0,
+        121,
+        179
+      ],
+      "textureSize": [
+        128,
+        256
+      ],
+      "position": [
+        193,
+        1104
+      ],
+      "displayContentSize": [
+        121,
+        179
+      ],
+      "group": "World",
+      "zBackToFront": 56,
+      "hopHeightPx": 17,
+      "periodSec": 3.33,
+      "phaseDelaySec": 0.32,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Queue_Seal_3.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Queue_Seal_3.asset"
+    },
+    {
+      "file": "Queue_Seal_2.png",
+      "contentRect": [
+        0,
+        0,
+        119,
+        159
+      ],
+      "textureSize": [
+        128,
+        256
+      ],
+      "position": [
+        115,
+        1137
+      ],
+      "displayContentSize": [
+        119,
+        159
+      ],
+      "group": "World",
+      "zBackToFront": 57,
+      "hopHeightPx": 16,
+      "periodSec": 3.33,
+      "phaseDelaySec": 0.16,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Queue_Seal_2.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Queue_Seal_2.asset"
+    },
+    {
+      "file": "Queue_Seal_1.png",
+      "contentRect": [
+        0,
+        0,
+        131,
+        223
+      ],
+      "textureSize": [
+        256,
+        256
+      ],
+      "position": [
+        17,
+        1089
+      ],
+      "displayContentSize": [
+        131,
+        223
+      ],
+      "group": "World",
+      "zBackToFront": 58,
+      "hopHeightPx": 12,
+      "periodSec": 3.33,
+      "phaseDelaySec": 0.0,
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Queue_Seal_1.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Queue_Seal_1.asset"
+    },
+    {
+      "file": "Ground_Courier_4Frames.png",
+      "contentRect": [
+        0,
+        0,
+        396,
+        112
+      ],
+      "textureSize": [
+        512,
+        128
+      ],
+      "position": [
+        -120,
+        1257
+      ],
+      "displayContentSize": [
+        99,
+        112
+      ],
+      "group": "World",
+      "zBackToFront": 63,
+      "cell": [
+        99,
+        112
+      ],
+      "frames": 4,
+      "note": "Moves right at 116px/s, clip at world bounds; 8fps walk cycle.",
+      "assetPath": "Assets/_Project/Art/StartMenu/Textures/Ground_Courier_4Frames.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Ground_Courier_4Frames.asset"
+    },
+    {
+      "file": "Title.png",
+      "contentRect": [
+        0,
+        0,
+        646,
+        323
+      ],
+      "textureSize": [
+        1024,
+        512
+      ],
+      "position": [
+        129,
+        15
+      ],
+      "displayContentSize": [
+        646,
+        323
+      ],
+      "group": "SafeAreaUI",
+      "zBackToFront": 80,
+      "assetPath": "Assets/_Project/Art/UI/Titles/Title.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Title.asset"
+    },
+    {
+      "file": "Start_Button_Blank.png",
+      "contentRect": [
+        0,
+        0,
+        296,
+        74
+      ],
+      "textureSize": [
+        512,
+        128
+      ],
+      "position": [
+        302,
+        1368
+      ],
+      "displayContentSize": [
+        296,
+        74
+      ],
+      "group": "SafeAreaUI",
+      "zBackToFront": 81,
+      "text": "开始爬塔",
+      "assetPath": "Assets/_Project/Art/UI/Buttons/Start_Button_Blank.png",
+      "spriteAssetPath": "Assets/_Project/Art/StartMenu/Sprites/Start_Button_Blank.asset"
+    }
+  ]
+}

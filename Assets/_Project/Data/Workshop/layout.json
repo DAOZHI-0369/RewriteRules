@@ -1,0 +1,147 @@
+{
+  "revision": "Workshop-OpaqueHeader-Approved",
+  "canvasRef": [
+    900,
+    1600
+  ],
+  "coordinateOrigin": "top-left",
+  "slots": [
+    {
+      "index": 1,
+      "role": "triggerActor",
+      "allowed": [
+        "player",
+        "enemy"
+      ],
+      "rect": [
+        67,
+        548,
+        190,
+        194
+      ]
+    },
+    {
+      "index": 2,
+      "role": "triggerCondition",
+      "allowed": [
+        "prepare",
+        "attack"
+      ],
+      "rect": [
+        258,
+        548,
+        190,
+        194
+      ]
+    },
+    {
+      "index": 3,
+      "role": "effectTarget",
+      "allowed": [
+        "player",
+        "enemy",
+        "triggerSelf",
+        "triggerOpposite"
+      ],
+      "rect": [
+        449,
+        548,
+        190,
+        194
+      ]
+    },
+    {
+      "index": 4,
+      "role": "effect",
+      "allowed": [
+        "loseLife",
+        "restoreLife"
+      ],
+      "rect": [
+        640,
+        548,
+        190,
+        194
+      ]
+    }
+  ],
+  "elements": {
+    "letterpressFrame": [
+      21,
+      484,
+      858,
+      347
+    ],
+    "proofPaper": [
+      76,
+      797,
+      748,
+      255
+    ],
+    "ruleSentence": [
+      130,
+      829,
+      630,
+      147
+    ],
+    "trayMask": [
+      70,
+      1146,
+      760,
+      202
+    ],
+    "confirmButton": [
+      127,
+      1405,
+      646,
+      135
+    ],
+    "imprint": [
+      645,
+      924,
+      133,
+      99
+    ],
+    "header": [
+      0,
+      0,
+      900,
+      134
+    ]
+  },
+  "text": {
+    "body": "#191715",
+    "darkButton": "#FFFFFF",
+    "ruleMax": 38,
+    "ruleMin": 26,
+    "showSlotLabels": false,
+    "disabledRelativeHint": false,
+    "button": "完成拼装，进入战斗"
+  },
+  "stampTimingSec": {
+    "buttonCompression": 0.14,
+    "fall": 0.25,
+    "contactHold": 0.06,
+    "lift": 0.26,
+    "markHoldAfterLift": 0.44
+  },
+  "header": {
+    "background": "#25211C",
+    "bottomRule": "#8C7655",
+    "labelColor": "#FFFFFF",
+    "left": [
+      "铸字间",
+      48,
+      68,
+      41
+    ],
+    "right": [
+      "1F",
+      852,
+      68,
+      35
+    ],
+    "textIsLive": true
+  },
+  "scope": "Workshop only; next route is supplied by the local project"
+}
