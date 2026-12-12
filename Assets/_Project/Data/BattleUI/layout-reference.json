@@ -241,49 +241,25 @@
         134
       ]
     },
-    "fallback_player_idle": {
-      "file": "fallback_player_idle.png",
-      "textureWH": [
-        512,
-        512
-      ],
-      "referenceRect": [
-        51,
-        619,
-        512,
-        512
-      ],
-      "footAnchorInTextureTopLeft": [
-        256,
-        492
-      ],
-      "visibleSize": [
-        315,
-        367
-      ],
-      "optional": true
+    "player_proofreader_idle": {
+      "file": "Assets/_Project/Art/Characters/BattleIdle/player_proofreader_idle.png",
+      "attackFile": "Assets/_Project/Art/Characters/BattleAttack/player_proofreader_attack.png",
+      "textureWH": [1024,512],
+      "cellWH": [256,256],
+      "referenceRect": [97,663,512,512],
+      "footAnchorInTextureTopLeft": [128,224],
+      "visibleSize": [306,356],
+      "optional": false
     },
-    "fallback_enemy_idle": {
-      "file": "fallback_enemy_idle.png",
-      "textureWH": [
-        512,
-        512
-      ],
-      "referenceRect": [
-        315,
-        234,
-        512,
-        512
-      ],
-      "footAnchorInTextureTopLeft": [
-        256,
-        492
-      ],
-      "visibleSize": [
-        313,
-        309
-      ],
-      "optional": true
+    "enemy_type_porter_idle": {
+      "file": "Assets/_Project/Art/Characters/BattleIdle/enemy_type_porter_idle.png",
+      "attackFile": "Assets/_Project/Art/Characters/BattleAttack/enemy_type_porter_attack.png",
+      "textureWH": [1024,512],
+      "cellWH": [256,256],
+      "referenceRect": [321,278,512,512],
+      "footAnchorInTextureTopLeft": [128,224],
+      "visibleSize": [324,320],
+      "optional": false
     },
     "arena_shadow": {
       "file": "arena_shadow.png",

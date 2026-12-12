@@ -7,7 +7,7 @@ namespace RewriteRules.Workshop
     // Slots store instance IDs, not kind IDs. Two copies of a kind may coexist.
     public sealed class FourTypeInventory
     {
-        private readonly PieceKind[] inventory;
+        private PieceKind[] inventory;
         private readonly int[] slots={-1,-1,-1,-1};
         public int Count { get { return inventory.Length; } }
         public FourTypeInventory(params PieceKind[] pieces)
@@ -17,6 +17,29 @@ namespace RewriteRules.Workshop
             return new FourTypeInventory(PieceKind.Player, PieceKind.Enemy, PieceKind.TriggerOpposite,
                 PieceKind.TriggerSelf, PieceKind.Prepare, PieceKind.Attack, PieceKind.LoseLife, PieceKind.RestoreLife, PieceKind.Player);
         }
+        // 追加一枚未装配的实例，保留原有活字编号及四格装配关系。
+        public void Add(PieceKind kind)
+        {
+            Array.Resize(ref inventory,Count+1);
+            inventory[Count-1]=kind;
+        }
+
+        // 从本局已启用的活字种类中先等概率选类别，再在类内抽取。重复实例不增加权重。
+        public PieceKind? DrawReward()
+        {
+            var groups=new System.Collections.Generic.List<System.Collections.Generic.List<PieceKind>>();
+            foreach(int slot in new[]{1,2,3})
+            {
+                var kinds=new System.Collections.Generic.List<PieceKind>();
+                foreach(var kind in inventory)
+                    if(Accepts(slot,kind)&&!kinds.Contains(kind)) kinds.Add(kind);
+                if(kinds.Count>0) groups.Add(kinds);
+            }
+            if(groups.Count==0) return null;
+            var pool=groups[UnityEngine.Random.Range(0,groups.Count)];
+            return pool[UnityEngine.Random.Range(0,pool.Count)];
+        }
+
         public PieceKind Kind(int id) { return inventory[id]; }
         public int Slot(int index) { return slots[index]; }
         public bool InTray(int id) { return id>=0 && id<Count && Array.IndexOf(slots,id)<0; }

@@ -117,7 +117,11 @@ namespace RewriteRules.Workshop
             scrollThumb.anchoredPosition=new Vector2(51+(798-width)*Mathf.Clamp01(tray.horizontalNormalizedPosition),-1380);
         }
         private static void HideAndDestroy(GameObject obj) {obj.SetActive(false);Destroy(obj);}
-        private string FaceText(PieceKind k)
+        // 盖章后将同一份库存传给战斗，避免重建时丢失装配位置。
+        public FourTypeInventory Stock => stock;
+
+        // 结算奖励与铸字间共用活字名称和数值，界面各自决定换行。
+        public static string PieceText(PieceKind k,TrialConfig config)
         {
             switch(k)
             {
@@ -141,7 +145,7 @@ namespace RewriteRules.Workshop
             ic.preserveAspect=true;ic.raycastTarget=false;
             if(dim) ic.color=new Color32(130,130,130,130);
             var t=Box(r,"文字",8,86,w-16,66).gameObject.AddComponent<Text>();
-            t.font=sentence.font;t.text=FaceText(kind);t.fontSize=25;t.color=Ink;t.fontStyle=FontStyle.Bold;
+            t.font=sentence.font;t.text=PieceText(kind,config);t.fontSize=25;t.color=Ink;t.fontStyle=FontStyle.Bold;
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;
             return r.gameObject;
         }
