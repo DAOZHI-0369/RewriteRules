@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389e0f7303ad99e4aa2e9a0e2076dc90, type: 3}
+  m_Name: PieceCatalog
+  m_EditorClassIdentifier: 
+  pieces:
+  - kind: 0
+    label: "\u6211\u65B9"
+    handler: player
+    skillId: 
+    amount: 0
+  - kind: 1
+    label: "\u654C\u65B9"
+    handler: enemy
+    skillId: 
+    amount: 0
+  - kind: 3
+    label: "\u89E6\u53D1\u8005\u7684\u5BF9\u65B9"
+    handler: opponent
+    skillId: 
+    amount: 0
+  - kind: 2
+    label: "\u89E6\u53D1\u8005\u81EA\u5DF1"
+    handler: trigger
+    skillId: 
+    amount: 0
+  - kind: 4
+    label: "\u6574\u5907\u65F6"
+    handler: skill.used
+    skillId: prepare
+    amount: 0
+  - kind: 5
+    label: "\u666E\u901A\u653B\u51FB\u65F6"
+    handler: basic
+    skillId: 
+    amount: 0
+  - kind: 6
+    label: "\u6D41\u5931 {n}\n\u70B9\u751F\u547D"
+    handler: life.lose
+    skillId: 
+    amount: 3
+  - kind: 7
+    label: "\u6062\u590D {n}\n\u70B9\u751F\u547D"
+    handler: life.restore
+    skillId: 
+    amount: 5
+  - kind: 8
+    label: "\u4EFB\u610F\u4E00\u65B9"
+    handler: either
+    skillId: 
+    amount: 0
+  - kind: 9
+    label: "\u53D7\u5230\u4F24\u5BB3\u65F6"
+    handler: hurt
+    skillId: 
+    amount: 0
+  - kind: 10
+    label: "\u8840\u91CF\u53D8\u52A8\u65F6"
+    handler: changed
+    skillId: 
+    amount: 0
+  - kind: 11
+    label: "\u56DE\u5408\u5F00\u59CB\u65F6"
+    handler: turn.started
+    skillId: 
+    amount: 0
+  - kind: 12
+    label: "\u7729\u6655{n}\u56DE\u5408"
+    handler: stun
+    skillId: 
+    amount: 1
+  - kind: 13
+    label: "\u89E3\u9664\u6240\u6709\n\u5F02\u5E38\u72B6\u6001"
+    handler: cleanse
+    skillId: 
+    amount: 0
+  - kind: 14
+    label: "\u653B\u51FB\u529B\n\u63D0\u9AD8{n}\u70B9"
+    handler: boost
+    skillId: 
+    amount: 1

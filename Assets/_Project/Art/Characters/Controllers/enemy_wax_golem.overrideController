@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: enemy_wax_golem
+  m_Controller: {fileID: 9100000, guid: 896e591ae713fe746bf057e16c6098b3, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 072159f221ff5144db1926e5569da2dc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6895bc55b517a3d46926b39a2b613dd8, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 231f6cfeefb547044a18f5b2b98cc144, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c9c7b42195b2d2749973f17dff0df8ce, type: 2}

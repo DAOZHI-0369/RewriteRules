@@ -64,6 +64,7 @@ namespace RewriteRules.BattleUI
                     foreach(var binding in attacks)
                         if(binding.skillId==e.SkillId&&binding.effect) { binding.effect.Play(); break; }
                     break;
+                case "guard.gained":
                 case "shield.gained":
                     (player?playerGuard:enemyGuard).Play();
                     break;

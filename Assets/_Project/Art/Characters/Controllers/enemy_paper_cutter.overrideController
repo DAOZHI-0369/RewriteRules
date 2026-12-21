@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: enemy_paper_cutter
+  m_Controller: {fileID: 9100000, guid: 896e591ae713fe746bf057e16c6098b3, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 072159f221ff5144db1926e5569da2dc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 53ee20cea3c1f0a4a83f226cf8783028, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 231f6cfeefb547044a18f5b2b98cc144, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2d4ef854509d6de40b89ce1561d5d63c, type: 2}

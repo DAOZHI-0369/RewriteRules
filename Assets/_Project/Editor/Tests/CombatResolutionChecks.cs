@@ -8,7 +8,7 @@ using UnityEngine;
 namespace RewriteRules.Tests
 {
     // 编辑器中的独立战斗回归检查。使用内存配置运行纯结算核心，无需加载场景或操作界面。
-    public static class CombatResolutionChecks
+    public sealed class CombatResolutionChecks
     {
         // 本次运行已经通过的断言数。每次 Run 开头归零，全部通过后写入结果摘要。
         static int checks;
@@ -57,13 +57,246 @@ namespace RewriteRules.Tests
                 Rule("enemy","life.lost","life.restore","opponent",2)
             };
         }
+        static void CheckMultiHit()
+        {
+            var config=Config();
+            config.skills.Find(skill=>skill.id=="double").attack=true;
+            var s=Begin(config,
+                Rule("enemy","hurt","life.lose","player",1),
+                Rule("player","changed","life.restore","player",1));
+            var events=Act(s,"double").Frames.Select(f=>f.Event).ToArray();
+            var hits=events.Where(e=>e.Type=="damage.resolved").ToArray();
+            Require(hits.Length==2&&hits[0].RootActionId!=hits[1].RootActionId,"independent hit roots");
+            Require(events.Count(e=>e.Type=="attack.used")==1&&
+                events.Count(e=>e.Type=="skill.used"&&e.SkillId=="double")==1,"one skill and attack event");
+            Require(events.Where(e=>e.SourceRule>=0).Select(e=>e.SourceRule).SequenceEqual(new[]{0,1,0,1}),
+                "both hits run the chain in order");
+            foreach(var hit in hits)
+                Require(events.Count(e=>e.SourceRule>=0&&e.RootActionId==hit.RootActionId)==2,
+                    "each reaction belongs to its own hit");
+
+            // 第一击加盾挡掉第二击。先扣完两段再补发两次规则会在这里失败。
+            s=Begin(config,Rule("enemy","hurt","shield.add","enemy",5));
+            var batch=Act(s,"double");
+            Require(s.Enemy.HP==95&&s.Enemy.Shield==0&&batch.Frames.Count(f=>f.Event.SourceRule==0)==1,
+                "fully absorbed second hit does not trigger hurt");
+
+            s=Begin(config,Rule("enemy","hurt","life.lose","player",10));
+            batch=Act(s,"double");
+            Require(s.Outcome==CombatOutcome.Lost&&s.Enemy.HP==95&&
+                batch.Frames.Count(f=>f.Event.Type=="damage.resolved")==1,"lethal recoil cancels later hits");
+        }
+
+        static void CheckPrepare()
+        {
+            var c=Config();
+            c.playerHP=42;
+            c.skills[0]=Skill("prepare",Effect("prepare.recover","player",50),Effect("prepare.guard","player",50));
+            TowerFloors.Configure(c,1);
+            var s=Begin(c);
+            for(int i=0;i<4;i++) Act(s,"strike");
+            Require(s.Player.HP==2,"critical health before prepare");
+            Act(s,"prepare");
+            Require(s.Player.HP==17&&s.Player.Shield==0,"recover 20 then take 5");
+            Act(s,"strike");
+            Require(s.Player.HP==7&&s.PrepareUses==1,"normal damage resumes, decay persists");
+            Act(s,"prepare");
+            Require(s.Player.HP==16,"second prepare heals 40 percent");
+            s=Begin(c);
+            foreach(int rate in new[]{50,40,30,20,10,10,10})
+            {
+                Require(s.RecoveryPercent(50)==rate,"prepare decay");
+                Act(s,"prepare");
+            }
+            Require(s.Player.HP==17,"continuous prepare loses ground");
+            TowerFloors.Configure(c,4);
+            s=Begin(c);Act(s,"prepare");
+            Require(s.Player.HP==36,"both hits halved");
+            TowerFloors.Configure(c,3);
+            s=Begin(c);Act(s,"prepare");
+            Require(s.Player.HP==34,"odd damage rounds up");
+        }
+
+        // 配置资源跨场景共享，单场的修改必须留在副本里。
+        static void CheckBalance()
+        {
+            var table = TowerFloors.Balance;
+            for (int i = 1; i <= TowerFloors.Count; i++)
+            {
+                var row = TowerFloors.Get(i);
+                var first = table.CreateConfig(row);
+                var next = table.CreateConfig(row);
+                Require(first.enemyPattern.Count == row.interval && first.enemyHP == row.hp &&
+                    first.enemyAttack == row.attack && row.animator != null, "floor binding " + i);
+                Require(!ReferenceEquals(first.actionSlots, next.actionSlots) &&
+                    !ReferenceEquals(first.skills[0], next.skills[0]) &&
+                    !ReferenceEquals(first.skills[0].effects[0], next.skills[0].effects[0]) &&
+                    !ReferenceEquals(first.enemyPattern[0].effects[0], next.enemyPattern[0].effects[0]),
+                    "independent battle copies " + i);
+            }
+        }
+
+        static void CheckCatalog()
+        {
+            var table = Workshop.PieceCatalog.Current;
+            table.Validate();
+            int count = 0;
+            foreach (var a in table.pieces.Where(p => Workshop.PieceCatalog.Accepts(0, p.kind)))
+            foreach (var c in table.pieces.Where(p => Workshop.PieceCatalog.Accepts(1, p.kind)))
+            foreach (var t in table.pieces.Where(p => Workshop.PieceCatalog.Accepts(2, p.kind)))
+            foreach (var e in table.pieces.Where(p => Workshop.PieceCatalog.Accepts(3, p.kind)))
+            {
+                // 即使两格都是我方，也必须占用两枚不同的实体。
+                var hand = new Workshop.FourTypeInventory(a.kind, c.kind, t.kind, e.kind);
+                for (int i = 0; i < 4; i++) hand.TryPlace(i, i);
+                if (!hand.TryRecipe(out var recipe)) throw new Exception("无法装配合法配方");
+                var rule = RuleCompiler.Compile(recipe);
+                if (rule.triggerObject != a.handler || rule.condition != c.handler ||
+                    (rule.skillId ?? "") != (c.skillId ?? "") || rule.effect.target != t.handler ||
+                    rule.effect.id != e.handler || rule.effect.amount != e.amount ||
+                    recipe.Sentence() != a.Inline + c.Inline + "，\n" + t.Inline + e.Inline + "。")
+                    throw new Exception("活字和结算不一致 " + recipe.Sentence());
+                count++;
+            }
+            Require(count == Enum.GetValues(typeof(Workshop.Actor)).Length *
+                Enum.GetValues(typeof(Workshop.Trigger)).Length * Enum.GetValues(typeof(Workshop.Recipient)).Length *
+                Enum.GetValues(typeof(Workshop.Effect)).Length, "all recipe combinations");
+        }
+
+        // 不加载场景，独立模拟两层。固定抽到同名活字以验证数量和抽取时机。
+        static void CheckRun()
+        {
+            var run = new TowerRun(2);
+            int draws = 0;
+            Func<Workshop.PieceKind> draw = () => { draws++; return Workshop.PieceKind.Hurt; };
+            var stock = new Workshop.FourTypeInventory(Workshop.PieceKind.Player);
+            run.BeginFloor(Workshop.Recipe.Default, stock, draw);
+            Require(run.Exit(FloorAction.Claim) == RunDestination.None, "no early claim");
+            run.Resolve(CombatOutcome.Won, 2);
+            run.Resolve(CombatOutcome.Won, 3);
+            Require(draws == 2 && run.Rewards.Count == 2 && stock.Count == 1, "draw once before claim");
+            Require(run.Exit(FloorAction.Menu) == RunDestination.None, "cannot bypass claim");
+            Require(run.Exit(FloorAction.Claim) == RunDestination.Workshop && run.Floor == 2 &&
+                run.Stock.Count == 3 && run.History.Count == 1, "advance with recipe and duplicate rewards");
+            Require(run.Exit(FloorAction.Claim) == RunDestination.None && stock.Count == 3, "no double claim");
+            run.BeginFloor(null, stock, draw);
+            run.Resolve(CombatOutcome.Lost, 2);
+            Require(draws == 2 && run.Rewards.Count == 0 && run.Exit(FloorAction.Claim) == RunDestination.None,
+                "no rewards on defeat");
+            Require(run.Exit(FloorAction.Retry) == RunDestination.Workshop && run.Floor == 1 &&
+                run.History.Count == 0 && run.Stock.Count == 5, "restart from first floor");
+            run.BeginFloor(null, run.Stock.Carry(false), draw);
+            run.Resolve(CombatOutcome.Won, 3);
+            Require(run.Exit(FloorAction.Claim) == RunDestination.Workshop && run.History.Count == 0 &&
+                run.Stock.Count == 8 && run.IsFinalFloor, "skip preserves stock and adds no rule");
+            run.BeginFloor(null, run.Stock.Carry(false), draw);
+            run.Resolve(CombatOutcome.Won, 2);
+            Require(run.Exit(FloorAction.Claim) == RunDestination.Menu && run.Floor == 1 &&
+                run.Rewards.Count == 0, "final claim ends run");
+            run.BeginFloor(null, stock, draw);
+            run.Resolve(CombatOutcome.Lost, 2);
+            Require(run.Exit(FloorAction.Menu) == RunDestination.Menu && run.Stock.Count == 5, "leave after loss");
+        }
+
+        static void CheckTower()
+        {
+
+            var rng=new System.Random(21729);
+            for(int trial=0;trial<500;trial++)
+            {
+                var hand=Workshop.FourTypeInventory.Opening(rng);
+                bool placed=false;
+                for(int a=0;a<5&&!placed;a++)
+                for(int b=0;b<5&&!placed;b++)
+                {
+                    hand.Remove(0); hand.Remove(2);
+                    if(!hand.TryPlace(0,a)||!hand.TryPlace(2,b)) continue;
+                    for(int j=0;j<5;j++) { hand.TryPlace(1,j); hand.TryPlace(3,j); }
+                    placed=hand.TryRecipe(out _);
+                }
+                if(!placed||hand.Carry(true).Count!=1||hand.Carry(false).Count!=5||
+                    Enumerable.Range(0,5).Select(hand.Kind).Distinct().Count()!=5)
+                    throw new Exception("Opening inventory "+trial);
+            }
+            Require(!new Workshop.FourTypeInventory(Workshop.PieceKind.Player,Workshop.PieceKind.Any,
+                Workshop.PieceKind.Attack,Workshop.PieceKind.Hurt).CanAssemble(),"missing result");
+            var stock=Workshop.FourTypeInventory.Sample();
+            Require(stock.Count==15&&Enumerable.Range(0,15).Select(stock.Kind).Distinct().Count()==15,"15 distinct pieces");
+            Require(!Workshop.FourTypeInventory.Accepts(0,Workshop.PieceKind.TriggerOpposite)
+                &&!Workshop.FourTypeInventory.Accepts(2,Workshop.PieceKind.Any),"target restrictions");
+
+            var c=Config(); c.playerHP=100;
+            var stun=Rule("enemy","turn.started","stun","enemy",1);
+            TowerFloors.Configure(c,1);
+            var s=Begin(c,stun);
+            int rolls=0;
+            s.StunRoll=()=>{rolls++;return .49;};
+            Act(s,"prepare");
+            Require(s.Player.HP==100&&rolls==1&&s.Enemy.Statuses.Any(x=>x.id=="resist"&&x.remainingTurns==2),"stun skips and grants resistance");
+            Act(s,"prepare");
+            Require(s.Player.HP==90&&rolls==2,"second resistance roll");
+            Act(s,"prepare");
+            Require(s.Player.HP==82&&rolls==2&&s.Enemy.Statuses.Any(x=>x.id=="stun"),"expires after two turns");
+            s=Begin(c,stun); s.StunRoll=()=>.5;
+            Act(s,"prepare"); Act(s,"prepare");
+            Require(s.Player.HP==100,"50 percent boundary allows stun during resistance");
+            TowerFloors.Configure(c,2);
+            s=Begin(c); Act(s,"strike");
+            Require(s.Enemy.HP==33&&s.Player.HP==92&&s.ScheduledEnemy.id=="enemy.basic","drain and cooldown");
+            TowerFloors.Configure(c,3);
+            s=Begin(c); Act(s,"strike"); Require(s.Player.HP==85,"heavy hit");
+            TowerFloors.Configure(c,4);
+            s=Begin(c,Rule("player","hurt","life.lose","enemy",3)); Act(s,"strike");
+            Require(s.Player.HP==88&&s.Enemy.HP==19,"two 6-point hits each trigger 3 recoil");
+            TowerFloors.Configure(c,5);
+            s=Begin(c); Act(s,"prepare"); Act(s,"prepare");
+            Require(s.Player.HP==56&&!s.Player.Statuses.Any(x=>x.id=="poison"),"two poison ticks and reduced healing");
+            s=Begin(c,Rule("player","changed","cleanse","player",0));
+            Act(s,"prepare"); Act(s,"prepare");
+            Require(s.Player.HP==72,"cleanse stops remaining tick");
+            c=Config(); c.enemyPattern[0].effects.Add(Effect("damage","player",3));
+            s=Begin(c,Rule("player","hurt","life.lose","enemy",3)); Act(s,"shield");
+            Require(s.Enemy.HP==100,"shield-only hit ignored");
+            s=Begin(null,Rule("player","hurt","life.lose","enemy",3),Rule("player","changed","life.lose","enemy",1));
+            Act(s,"wound"); Require(s.Enemy.HP==99,"life loss only triggers change");
+            c=Config(); c.skills[2].attack=true;
+            s=Begin(c,Rule("player","basic","life.lose","enemy",3)); Act(s,"strike");
+            Require(s.Enemy.HP==95,"special attack is not basic");
+        }
+
         // Unity 菜单入口。运行全部检查并将成功摘要输出到控制台。
         [MenuItem("RewriteRules/Tests/Run Combat Resolution Checks")]
         public static void RunMenu() { Debug.Log(Run()); }
         // 依次验证规则顺序、事件归属、行动合法性和终局。全部通过时返回计数摘要，失败时抛出异常。
         public static string Run()
         {
-            checks=0;
+            checks = 0;
+            CheckCombat();
+            CheckTower();
+            CheckRun();
+            CheckBalance();
+            CheckCatalog();
+            return "[RewriteRules] " + checks + " checks passed.";
+        }
+
+        [NUnit.Framework.Test]
+        public void CombatRules() => CheckCombat();
+
+        [NUnit.Framework.Test]
+        public void TowerAndInventory() => CheckTower();
+
+        [NUnit.Framework.Test]
+        public void RunProgress() => CheckRun();
+
+        [NUnit.Framework.Test]
+        public void Configuration()
+        {
+            CheckBalance();
+            CheckCatalog();
+        }
+
+        static void CheckCombat()
+        {
             // 先自伤 3 点，再由整备回复 2 点，最后一条规则最多只能再回 1 点，借此检查实际回复量。
             var s=Begin(null,Chain()); Act(s,"wound"); var b=Act(s,"prepare");
             Require(s.Enemy.HP==96&&s.Player.HP==10,"ordered chain and actual trigger opposite");
@@ -89,11 +322,7 @@ namespace RewriteRules.Tests
             b=Act(s,"prepare");
             Require(b.Frames.Count(f=>f.Event.SourceRule==2)==1,"two upstream life losses fire downstream once per root");
             b=Act(s,"prepare"); Require(b.Frames.Count(f=>f.Event.SourceRule==2)==1,"limit resets next root");
-            // 同一技能的两段伤害应共用根编号，既保留两次实际失血，也只触发一次下游规则。
-            s=Begin(null,Rule("enemy","life.lost","shield.add","player",2));
-            b=Act(s,"double"); Require(b.Frames.Count(f=>f.Event.SourceRule==0)==1,"multi-hit root shares rule limit");
-            var events=b.Frames.Select(f=>f.Event).Where(e=>e.Type=="life.lost").ToArray();
-            Require(events.Length==2&&events[0].RootActionId==events[1].RootActionId&&events.All(e=>e.SourceRule==-1),"base events carry common root and no source");
+            CheckMultiHit();
             // 两个槽都能继续产生同类事件，检查是否出现自触发或向上重扫。
             s=Begin(null,
                 Rule("player","shield.gained","shield.add","player",2),
@@ -172,7 +401,8 @@ namespace RewriteRules.Tests
             many.Add(Rule("player","skill.used","life.lose","enemy",1,"prepare"));
             s=Begin(null,many.ToArray());b=Act(s,"prepare");
             Require(s.Enemy.HP==99&&b.Frames.Any(f=>f.Event.SourceRule==6),"ordered list is not capped at four test slots");
-            return "[RewriteRules] "+checks+" combat resolution checks passed (no UI dependencies in CombatSession).";
+            CheckPrepare();
+
         }
     }
 }

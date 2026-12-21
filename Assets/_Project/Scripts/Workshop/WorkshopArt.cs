@@ -1,2 +1,0 @@
-using UnityEngine;
-namespace RewriteRules.Workshop {public sealed class WorkshopArt:ScriptableObject {public string[] keys;public Texture2D[] textures;public Texture2D Find(string key){int i=System.Array.IndexOf(keys,key);return i<0?null:textures[i];}}}

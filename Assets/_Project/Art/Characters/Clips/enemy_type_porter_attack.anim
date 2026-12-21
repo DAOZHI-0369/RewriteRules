@@ -24,9 +24,9 @@ AnimationClip:
       value: {fileID: 6407927111961545889, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
     - time: 0.1
       value: {fileID: -8427174776652911832, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
-    - time: 0.204
+    - time: 0.168
       value: {fileID: 7133278755358443514, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
-    - time: 0.339
+    - time: 0.307
       value: {fileID: 7211861677601845256, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
     - time: 0.387
       value: {fileID: -4742736538505599031, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
@@ -34,9 +34,9 @@ AnimationClip:
       value: {fileID: -3135156815402798862, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
     - time: 0.578
       value: {fileID: -1074224289107036432, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
-    - time: 0.683
+    - time: 0.711
       value: {fileID: 1549782707384710146, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
-    - time: 0.822
+    - time: 0.823
       value: {fileID: 1549782707384710146, guid: fa4229386de058d41ac6d413cf3963f6, type: 3}
     attribute: m_Sprite
     path: 

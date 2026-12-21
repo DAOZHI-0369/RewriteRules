@@ -1,52 +1,47 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 using RewriteRules.Workshop;
 using RewriteRules.Battle;
 
 namespace RewriteRules.BattleUI
 {
-    // 首层验版单。战果由核心提交，动画只决定何时允许点击出口。
+    // 楼层验版单。战果由核心提交，动画只决定何时允许点击出口。
     public sealed class FloorSettlement : MonoBehaviour
     {
         // 覆盖在战斗舞台上的独立图层，背景固定，仅纸面和章柄移动。
         public GameObject overlay, win, lose;
         public CanvasGroup sheet, actions;
         public RectTransform paper, stamp, mark;
-        public Text verdict, rewardName, claimLabel;
-        public Image rewardIcon;
+        public Text verdict, claimLabel, rewardTitle, scrollHint;
+        public ScrollRect rewardScroll;
+        [Min(1)] public int rewardCount=2;
         // 沿用铸字间对象、条件、结果三类图标。
         public Sprite objectIcon, conditionIcon, effectIcon;
         public Button claim, retry, loseMenu, winMenu;
 
-        // 本局沿用铸字间实际库存，离开本局后不写入存档。
-        public FourTypeInventory Inventory { get; private set; }
-        public PieceKind? Pending { get; private set; }
-        public bool Claimed { get; private set; }
-        // opened 防止重新抽取，leaving 防止两个出口在同一帧重复加载。
-        bool opened, leaving;
+        System.Action<FloorAction> submit;
+        bool opened, leaving, victory;
         Coroutine animationRoutine;
         Vector2 destination;
 
         // 一次性连接场景里的领取与退出按钮。
         void Awake()
         {
-            claim.onClick.AddListener(Claim);
-            retry.onClick.AddListener(()=>Leave("CreateRules"));
-            loseMenu.onClick.AddListener(()=>Leave("StartMenu"));
-            winMenu.onClick.AddListener(()=>Leave("StartMenu"));
+            claim.onClick.AddListener(() => Submit(FloorAction.Claim));
+            retry.onClick.AddListener(() => Submit(FloorAction.Retry));
+            loseMenu.onClick.AddListener(() => Submit(FloorAction.Menu));
+            winMenu.onClick.AddListener(() => Submit(FloorAction.Menu));
         }
 
-        // 重置本场结算。直接播放 BattleA 时使用与铸字间相同的初始库存。
-        public void ResetForBattle(FourTypeInventory stock)
+        // 只清理展示状态。库存与结算由流程层维护。
+        public void ResetForBattle(System.Action<FloorAction> onSubmit)
         {
             StopAllCoroutines();
-            animationRoutine=null;
-            Inventory=stock??FourTypeInventory.Sample();
-            opened=leaving=Claimed=false;
-            Pending=null;
-            rewardIcon.enabled=true;
+            animationRoutine = null;
+            submit = onSubmit;
+            opened = leaving = victory = false;
             overlay.SetActive(false);
             actions.interactable=false;
             actions.blocksRaycasts=false;
@@ -55,35 +50,29 @@ namespace RewriteRules.BattleUI
         }
 
         // 最后一批表现完成后进入一次。胜败共享纸面，失败页高度较短。
-        public void Open(CombatOutcome outcome)
+        public void Open(CombatOutcome outcome, int floor, bool finalFloor, IReadOnlyList<PieceKind> rewards)
         {
             if(opened||outcome==CombatOutcome.Playing) return;
             opened=true;
-            bool won=outcome==CombatOutcome.Won;
+            bool won = victory = outcome == CombatOutcome.Won;
             destination=new Vector2(88,won?-395:-460);
             paper.sizeDelta=new Vector2(716,won?807:658);
             verdict.text=won?"验版通过":"退回重排";
             win.SetActive(won);
             lose.SetActive(!won);
+            foreach(var label in overlay.GetComponentsInChildren<Text>(true))
+            {
+                if(label.name=="Floor") label.text=floor+"F";
+                if(label.text=="进度") label.text="奖励";
+            }
             if(won)
             {
-                Pending=Inventory.DrawReward();
-                claim.interactable=Pending.HasValue;
-                if(Pending.HasValue)
-                {
-                    var kind=Pending.Value;
-                    rewardName.text=FourTypeAssembler.PieceText(kind,new TrialConfig()).Replace("\n","");
-                    rewardIcon.sprite=FourTypeInventory.Accepts(1,kind)?conditionIcon:
-                        FourTypeInventory.Accepts(2,kind)?objectIcon:effectIcon;
-                }
-                else
-                {
-                    rewardName.text="暂无可领取的活字";
-                    rewardIcon.enabled=false;
-                    winMenu.gameObject.SetActive(true);
-                }
+                claimLabel.text=finalFloor?"领取并返回":"领取并上楼";
+                if(finalFloor) verdict.text="全部通关";
+                claim.interactable=true;
             }
             overlay.SetActive(true);
+            if(won) BindRewards(rewards);
             animationRoutine=StartCoroutine(StampSequence());
         }
 
@@ -128,26 +117,45 @@ namespace RewriteRules.BattleUI
             actions.interactable=actions.blocksRaycasts=true;
         }
 
-        // 先锁定领取入口，核对新增实例和数量后才显示已领取及返回菜单。
-        void Claim()
+        void BindRewards(IReadOnlyList<PieceKind> rewards)
         {
-            if(!opened||leaving||Claimed||!actions.interactable||!Pending.HasValue||!claim.interactable) return;
-            claim.interactable=false;
-            int before=Inventory.Count;
-            Inventory.Add(Pending.Value);
-            Claimed=Inventory.Count==before+1&&Inventory.Kind(before)==Pending.Value;
-            if(!Claimed) { claim.interactable=true; return; }
-            claimLabel.text="已领取";
-            winMenu.gameObject.SetActive(true);
+            var content=rewardScroll.content;
+            while(content.childCount<rewards.Count)
+                Instantiate(content.GetChild(0),content,false).name="Reward Row "+(content.childCount);
+            for(int i=0;i<content.childCount;i++)
+            {
+                var row=content.GetChild(i);
+                row.gameObject.SetActive(i<rewards.Count);
+                if(i<rewards.Count)
+                    ShowReward(rewards[i],row.GetComponentInChildren<Text>(true),
+                        row.Find("Type Icon").GetComponent<Image>());
+            }
+            rewardTitle.text="奖励（"+rewards.Count+"）";
+            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+            rewardScroll.StopMovement();
+            content.anchoredPosition=Vector2.zero;
+            rewardScroll.vertical=content.rect.height>rewardScroll.viewport.rect.height+.5f;
+            scrollHint.gameObject.SetActive(rewardScroll.vertical);
         }
 
-        // 失败重开进入全新的铸字间，回菜单则结束本局。
-        void Leave(string scene)
+        void ShowReward(PieceKind kind,Text label,Image icon)
         {
-            if(leaving||!opened||!actions.interactable||win.activeSelf&&Pending.HasValue&&!Claimed) return;
-            leaving=true;
-            actions.interactable=false;
-            SceneManager.LoadScene(scene);
+            label.text=PieceCatalog.Current.Get(kind).Text.Replace("\n","");
+            label.resizeTextForBestFit=true;
+            label.resizeTextMaxSize=label.fontSize;
+            label.resizeTextMinSize=14;
+            icon.sprite=FourTypeInventory.Accepts(1,kind)?conditionIcon:
+                FourTypeInventory.Accepts(3,kind)?effectIcon:objectIcon;
+        }
+
+        // 动画未结束或已经提交时，不响应重复点击。
+        void Submit(FloorAction action)
+        {
+            if (!opened || leaving || !actions.interactable) return;
+            if (victory != (action == FloorAction.Claim)) return;
+            leaving = true;
+            actions.interactable = false;
+            submit(action);
         }
     }
 }

@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc941e41d8a7c7541a03936c91797992, type: 3}
+  m_Name: TowerBalance
+  m_EditorClassIdentifier: 
+  playerHP: 42
+  turnLimit: 15
+  skills:
+  - id: attack.basic
+    title: "\u666E\u653B"
+    attack: 1
+    available: 1
+    effects:
+    - id: damage
+      target: enemy
+      amount: 6
+  - id: prepare
+    title: "\u6574\u5907"
+    attack: 0
+    available: 1
+    effects:
+    - id: prepare.recover
+      target: player
+      amount: 50
+    - id: prepare.guard
+      target: player
+      amount: 50
+  actionSlots:
+  - attack.basic
+  - prepare
+  floors:
+  - name: "\u8FD0\u5B57\u5DE5"
+    hp: 30
+    attack: 10
+    interval: 1
+    opening:
+      id: enemy.basic
+      title: "\u666E\u653B"
+      attack: 1
+      available: 1
+      effects:
+      - id: strike
+        target: player
+        amount: 100
+    animator: {fileID: 9100000, guid: 896e591ae713fe746bf057e16c6098b3, type: 2}
+    contactSeconds: 0.387
+  - name: "\u5DE1\u58A8\u72AC"
+    hp: 34
+    attack: 8
+    interval: 3
+    opening:
+      id: enemy.drain
+      title: "\u5438\u53D6"
+      attack: 1
+      available: 1
+      effects:
+      - id: drain
+        target: player
+        amount: 100
+    animator: {fileID: 22100000, guid: 6a17d145f64c4a64dae90b99049a89d8, type: 2}
+    contactSeconds: 0.341
+  - name: "\u5C01\u8721\u5076"
+    hp: 35
+    attack: 10
+    interval: 3
+    opening:
+      id: enemy.heavy
+      title: "\u91CD\u51FB"
+      attack: 1
+      available: 1
+      effects:
+      - id: strike
+        target: player
+        amount: 150
+    animator: {fileID: 22100000, guid: c5241118383e1174ea98b155bab30d48, type: 2}
+    contactSeconds: 0.373
+  - name: "\u88C1\u7EB8\u673A"
+    hp: 30
+    attack: 10
+    interval: 2
+    opening:
+      id: enemy.double
+      title: "\u8FDE\u51FB"
+      attack: 1
+      available: 1
+      effects:
+      - id: strike
+        target: player
+        amount: 60
+      - id: strike
+        target: player
+        amount: 60
+    animator: {fileID: 22100000, guid: 1b17353090ab5c142b8fb4431186924a, type: 2}
+    contactSeconds: 0.393
+  - name: "\u603B\u6821\u5B98"
+    hp: 50
+    attack: 15
+    interval: 4
+    opening:
+      id: enemy.mist
+      title: "\u6BD2\u96FE"
+      attack: 0
+      available: 1
+      effects:
+      - id: poison
+        target: player
+        amount: 100
+    animator: {fileID: 22100000, guid: cd1ea6e0e97c83447ae64540098f0ea3, type: 2}
+    contactSeconds: 0.394
