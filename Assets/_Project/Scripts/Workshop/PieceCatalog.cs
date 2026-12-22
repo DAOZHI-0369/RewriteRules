@@ -59,7 +59,8 @@ namespace RewriteRules.Workshop
         static readonly Dictionary<PieceKind, Effect> effects = new Dictionary<PieceKind, Effect>
         {
             { PieceKind.LoseLife, Effect.LoseLife }, { PieceKind.RestoreLife, Effect.RestoreLife },
-            { PieceKind.Stun, Effect.Stun }, { PieceKind.Cleanse, Effect.Cleanse }, { PieceKind.Boost, Effect.Boost }
+            { PieceKind.Stun, Effect.Stun }, { PieceKind.Cleanse, Effect.Cleanse }, { PieceKind.Boost, Effect.Boost },
+            { PieceKind.AddShield, Effect.AddShield }
         };
 
         public static bool Accepts(int slot, PieceKind kind) => slot switch

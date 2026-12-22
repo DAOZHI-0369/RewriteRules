@@ -18,7 +18,7 @@ namespace RewriteRules.Battle
         {
             public string name;
             [Min(1)] public int hp, attack;
-            [Tooltip("首回合出招，间隔中的其余回合普攻")]
+            [Tooltip("每隔指定回合数释放一次技能，其余回合普攻，首次释放在第N回合")]
             [Min(1)] public int interval = 1;
             public SkillSpec opening;
             public RuntimeAnimatorController animator;
@@ -29,13 +29,13 @@ namespace RewriteRules.Battle
                 config.enemyHP = hp;
                 config.enemyAttack = attack;
                 config.enemyPattern.Clear();
-                config.enemyPattern.Add(CopySkill(opening));
                 for (int i = 1; i < interval; i++)
                 {
                     var basic = new SkillSpec { id = "enemy.basic", title = "普攻", attack = true };
                     basic.effects.Add(new EffectSpec("strike", "player", 100));
                     config.enemyPattern.Add(basic);
                 }
+                config.enemyPattern.Add(CopySkill(opening));
             }
         }
 

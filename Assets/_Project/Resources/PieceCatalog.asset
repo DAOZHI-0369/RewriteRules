@@ -88,3 +88,8 @@ MonoBehaviour:
     handler: boost
     skillId: 
     amount: 1
+  - kind: 15
+    label: "\u83B7\u5F97\n{n}\u70B9\u62A4\u76FE"
+    handler: shield.add
+    skillId: 
+    amount: 5

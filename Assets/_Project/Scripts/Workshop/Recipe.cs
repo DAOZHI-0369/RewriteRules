@@ -4,7 +4,7 @@ namespace RewriteRules.Workshop
     public enum Trigger { Prepare, Attack, Hurt, Changed, Start }
     public enum Actor { Player, Enemy, Any }
     public enum Recipient { Player, Enemy, TriggerSelf, TriggerOpposite }
-    public enum Effect { LoseLife, RestoreLife, Stun, Cleanse, Boost }
+    public enum Effect { LoseLife, RestoreLife, Stun, Cleanse, Boost, AddShield}
 
     [Serializable]
     public struct Recipe

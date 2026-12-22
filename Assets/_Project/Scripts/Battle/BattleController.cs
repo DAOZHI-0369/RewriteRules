@@ -88,6 +88,7 @@ namespace RewriteRules.Battle
             hud.enemyName.text = TowerFloors.NameAt(RunFlow.Run.Floor);
             hud.SetRound(RunFlow.Run.Floor + "F · 铸字间", 1);
             LastBatch=Session.Begin();
+            UpdateIntent();
             NotifyResult();
             if(LastBatch.Frames.Count>1)
             {
@@ -242,11 +243,14 @@ namespace RewriteRules.Battle
             if(granted) intentAccess.Add(source); else intentAccess.Remove(source);
             UpdateIntent();
         }
-        // 仅在战斗进行中且至少有一个授权来源时显示已排程招式名，否则清空预告框。
+        // 仅在战斗进行中显示已排程招式名，否则清空预告框。(todo:广告待定)
         void UpdateIntent()
         {
-            hud.SetIntent(Session!=null&&Session.Outcome==CombatOutcome.Playing&&(intentAccess.Count>0||RunFlow.Run.CurrentRule.HasValue||RunFlow.Run.History.Count>0),
-                Session==null||Session.ScheduledEnemy==null?"":Session.ScheduledEnemy.title);
+            bool visible = Session != null && Session.Outcome == CombatOutcome.Playing;
+
+            string intentName = Session?.ScheduledEnemy?.title ?? "";
+
+            hud.SetIntent(visible, intentName);
         }
         // 进行中或已经通知过时直接返回。先标记已通知并锁定输入，再调用外部监听器，防止重复通知。
         void NotifyResult()

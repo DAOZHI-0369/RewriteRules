@@ -68,7 +68,7 @@ namespace RewriteRules.Battle
             if (remaining == null || Outcome != CombatOutcome.Playing || outcome == CombatOutcome.Playing) return;
             if (outcome == CombatOutcome.Won)
             {
-                var items = new PieceKind[Math.Max(1, rewardCount)];
+                var items = new PieceKind[Math.Max(0, rewardCount)];
                 for (int i = 0; i < items.Length; i++) items[i] = draw();
                 rewards = Array.AsReadOnly(items);
             }

@@ -1,8 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace RewriteRules.Workshop
 {
-    public enum PieceKind { Player, Enemy, TriggerSelf, TriggerOpposite, Prepare, Attack, LoseLife, RestoreLife, Any, Hurt, Changed, Start, Stun, Cleanse, Boost }
+    public enum PieceKind { Player, Enemy, TriggerSelf, TriggerOpposite, 
+    Prepare, Attack, LoseLife, RestoreLife, 
+    Any, Hurt, Changed, Start, 
+    Stun, Cleanse, Boost, AddShield}
 
     // Slots store instance IDs, not kind IDs. Two copies of a kind may coexist.
     public sealed class FourTypeInventory
@@ -72,6 +77,66 @@ namespace RewriteRules.Workshop
             return pool[random.Next(pool.Length)].kind;
         }
 
+        public int[] CountBySlot()
+        {
+            int[] counts=new int[4];
+            int sharedCount = 0;
+
+            foreach(PieceKind kind in inventory)
+            {
+                if(Accepts(0,kind) && Accepts(2, kind))
+                {
+                    sharedCount++;
+                }
+                else if (Accepts(0, kind))
+                {
+                    counts[0]++;
+                }
+                else if (Accepts(1, kind))
+                {
+                    counts[1]++;
+                }
+                else if (Accepts(2, kind))
+                {
+                    counts[2]++;
+                }
+                else if (Accepts(3, kind))
+                {
+                    counts[3]++;
+                }
+
+            }
+            //通用活字分配给数量较少的
+            for(int i=0;i<sharedCount;i++)
+            {
+                if(counts[0]<=counts[2]) counts[0]++;
+                else counts[2]++;
+            }
+            return counts;
+        }
+
+        public int FindLeastSlot()
+        {
+            int[] counts = CountBySlot();
+            int minCount = counts.Min();
+            for(int i=0;i<4;i++)
+            {
+                if(counts[i]==minCount) return i;
+            }
+            return -1;
+        }
+
+        public PieceKind DrawBalancedReward(System.Random random)
+        {
+            int slot = FindLeastSlot();
+            List<PieceKind> pool = new List<PieceKind>(); //存储所有可以放入指定槽位的活字
+            foreach(var piece in PieceCatalog.Current.pieces)
+            {
+                if(Accepts(slot,piece.kind)) pool.Add(piece.kind);
+            }
+            return pool[random.Next(pool.Count)];
+
+        }
         public PieceKind Kind(int id) { return inventory[id]; }
         public int Slot(int index) { return slots[index]; }
         public bool InTray(int id) { return id>=0 && id<Count && Array.IndexOf(slots,id)<0; }
