@@ -25,16 +25,24 @@ namespace RewriteRules.Battle
         public void Damage(EffectContext c, UnitId target, int amount)
         {
             var unit = _session.Unit(target);
-            int oldShield = unit.Shield;
+            var shield = StatusResolver.Find(unit, "shield");
+            int oldShield = shield?.amount ?? 0;
             int requested = amount;
             var guard = StatusResolver.Find(unit, "prepare.guard");
             if (guard != null)
-                amount -= amount * guard.stacks / 100;
-            int absorbed = Math.Min(unit.Shield, amount);
-            unit.Shield -= absorbed;
+                amount -= amount * guard.amount / 100;
+                
+            int absorbed = Math.Min(oldShield, amount);
+            if(shield != null)
+            {
+                shield.amount -= absorbed;
+                if(shield.amount <= 0)
+                {
+                    unit.Statuses.Remove(shield);
+                }
+            }
             int lost = Math.Min(unit.HP, amount - absorbed);
             unit.HP -= lost;
-            SyncShield(unit, "action." + c.Root);
             // 例如 5 点伤害命中 3 点盾，伤害事件保留请求量 5 和吸收量 3，失血事件只记录实际掉血 2。
             _session.Record("damage.resolved", c.Causer, target, lost, c.Root, c.RulePosition, "", requested,
                             absorbed);
@@ -70,20 +78,12 @@ namespace RewriteRules.Battle
         // 将 amount 叠加到目标现有护盾并同步状态，正数增量才产生获得护盾事件。
         public void AddShield(EffectContext c, UnitId target, int amount)
         {
-            var unit = _session.Unit(target);
-            unit.Shield += amount;
-            SyncShield(unit, "action." + c.Root + "/rule." + c.RulePosition);
-            if (amount > 0)
-                _session.Record("shield.gained", c.Causer, target, amount, c.Root, c.RulePosition);
+            if(amount <= 0) return;
+
+            var targetUnit = _session.Unit(target);
+            _session.Statuses.SetStatus(targetUnit, "shield", amount, StatusState.Permanent, c.Causer, $"action.{c.Root}/rule.{c.RulePosition}");
+            _session.Record("shield.gained", c.Causer, target, amount, c.Root, c.RulePosition);
         }
 
-        // 用当前盾量重建该单位的护盾状态，保留其他状态。source 标记最近一次同步来源，盾归零时移除条目。
-        public static void SyncShield(CombatUnit unit, string source)
-        {
-            unit.Statuses.RemoveAll(s => s.id == "shield");
-            if (unit.Shield > 0)
-                unit.Statuses.Add(new StatusState { id = "shield", source = source, stacks = unit.Shield,
-                                                    remainingTurns = 1 });
-        }
     }
 }

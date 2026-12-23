@@ -118,7 +118,7 @@ namespace RewriteRules.Tests
             frames = 0;
             for (int step = 0; ; step++)
             {
-                log.AppendLine($"{batch.Turn}|{batch.Outcome}");
+                log.AppendLine($"{batch.Round}|{batch.Outcome}");
                 foreach (var f in batch.Frames)
                 {
                     var e = f.Event;

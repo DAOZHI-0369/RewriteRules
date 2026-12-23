@@ -27,13 +27,14 @@ namespace RewriteRules.Battle
         public CombatSession CreateBattle(CombatConfig config, IEnumerable<RuleSpec> rules)
         {
             var random = new Random(unchecked(combatSeed + Floor));
-            return new CombatSession(config, rules) { StunRoll = random.NextDouble };
+            return new CombatSession(config, StatusCatalog.Current.Get, rules) { StunRoll = random.NextDouble };
         }
 
         readonly List<Recipe> history = new List<Recipe>();
         FourTypeInventory stock;
         FourTypeInventory remaining;
         Func<PieceKind> draw;
+        Func<PieceKind , PieceKind> drawBalanced;
         IReadOnlyList<PieceKind> rewards = Array.Empty<PieceKind>();
 
         public int Floor { get; private set; } = 1;
@@ -58,6 +59,14 @@ namespace RewriteRules.Battle
             remaining = inventory ?? Stock.Carry(false);
             var random = new Random(unchecked(rewardSeed + Floor));
             draw = drawReward ?? (() => FourTypeInventory.DrawReward(random));
+            drawBalanced = firstReward =>
+            {
+                if(drawReward != null) return drawReward();
+                var temporary = remaining.Carry(false);
+                temporary.Add(firstReward);
+                return temporary.DrawBalancedReward(random);
+            };
+
             Outcome = CombatOutcome.Playing;
             rewards = Array.Empty<PieceKind>();
         }
@@ -69,7 +78,11 @@ namespace RewriteRules.Battle
             if (outcome == CombatOutcome.Won)
             {
                 var items = new PieceKind[Math.Max(0, rewardCount)];
-                for (int i = 0; i < items.Length; i++) items[i] = draw();
+                for (int i = 0; i < items.Length; i++) 
+                {
+                    if(i == 1) items[i] = drawBalanced(items[0]);
+                    else items[i] = draw();
+                }
                 rewards = Array.AsReadOnly(items);
             }
             Outcome = outcome;
@@ -112,6 +125,7 @@ namespace RewriteRules.Battle
             CurrentRule = null;
             remaining = null;
             draw = null;
+            drawBalanced = null;
             Outcome = CombatOutcome.Playing;
             rewards = Array.Empty<PieceKind>();
         }

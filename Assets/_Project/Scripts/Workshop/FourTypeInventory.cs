@@ -119,7 +119,7 @@ namespace RewriteRules.Workshop
         {
             int[] counts = CountBySlot();
             int minCount = counts.Min();
-            for(int i=0;i<4;i++)
+            for(int i=0;i<counts.Length;i++)
             {
                 if(counts[i]==minCount) return i;
             }

@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using RewriteRules.Battle;
 
 namespace RewriteRules.BattleUI
 {
@@ -20,12 +21,20 @@ namespace RewriteRules.BattleUI
         public bool available = true;
     }
 
-    // 单位状态的界面副本。statusId 标识状态，sourceId 记录来源，stacks 表示层数或盾量，remainingTurns 表示剩余回合。
+    // 单位状态的界面副本。statusId 标识状态，sourceId 记录来源，amount 表示层数或盾量，remainingTurns 表示剩余回合。
     [Serializable]
     public sealed class UnitStatus
     {
-        public string statusId, sourceId;
-        public int stacks, remainingTurns;
+        public int instanceId; //状态实例编号
+        public string statusId; //状态配置编号
+        public string sourceId; //状态来源
+        public string displayName;//显示名称
+        public string description;//效果描述
+        public StatusType statusType; //状态类型
+        public bool canDispel; //是否可驱散
+        public int amount; //状态数值
+        public int remainingTurns; //剩余回合
+        public bool isPermanent; //是否永久
     }
 
     // 管理战斗场景已有的界面组件。接收控制器提供的数值与事件，向外派发玩家操作。

@@ -57,7 +57,7 @@ namespace RewriteRules.Battle
     {
         // playerHP 和 enemyHP 分别为双方初始生命上限。turnLimit 是允许完成的最后一个回合。
         public int enemyAttack;
-        public int playerHP = 42, enemyHP = 18, turnLimit = 15;
+        public int playerHP = 42, enemyHP = 18, roundLimit = 15;
         // 玩家技能库，含可供换入的技能。每个技能 ID 必须唯一。
         public List<SkillSpec> skills = new List<SkillSpec>();
         // 敌方按回合循环使用的招式列表。首回合取第一项，至少需要一项。

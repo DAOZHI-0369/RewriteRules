@@ -65,7 +65,7 @@ namespace RewriteRules.Battle
         // 该批次全部结算完毕时的战果，可能仍为进行中。
         public CombatOutcome Outcome { get; internal set; }
         // 批次结束时所在的回合。若已完成下一回合的开场规则，这里就是新回合号。
-        public int Turn { get; internal set; }
+        public int Round { get; internal set; }
 
         // 将新生成的快照追加到批次末尾，保留同一效果发出的多条事实。
         internal void Add(CombatFrame frame)

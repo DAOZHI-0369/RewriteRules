@@ -45,7 +45,7 @@ namespace RewriteRules.Battle
 
         internal void Guard(EffectContext c, UnitId target, int percent)
         {
-            StatusResolver.SetStatus(Unit(target), "prepare.guard", Math.Min(100, percent), 1);
+            Statuses.SetStatus(Unit(target), "prepare.guard", Math.Min(100, percent), 1, c.Causer, $"action.{c.Root}/rule.{c.RulePosition}");
             Record("guard.gained", c.Causer, target, percent, c.Root, c.RulePosition);
         }
 
@@ -58,7 +58,7 @@ namespace RewriteRules.Battle
         // 核心当前所处的输入阶段。界面播放期间另有独立的输入锁。
         public CombatPhase Phase { get; private set; }
         // 当前回合号。Begin 前为 0，首次 StartTurn 后为 1。
-        public int Turn { get; private set; }
+        public int Round { get; private set; }
         // Input is a (turn token, skill ID) pair, never a button index or a display name.
         // 每次开放新选择时递增。提交时带回原编号，可拒绝上一轮延迟到达的请求。
         public long ChoiceToken { get; private set; }
@@ -76,14 +76,14 @@ namespace RewriteRules.Battle
 
         // 用 config 初始化双方及技能索引，按传入顺序装入 rules。省略规则时为空，省略 handlers 时使用内置处理器。
         // 构造只准备数据，调用 Begin 后才结算首回合。非法 ID、缺失排程等配置错误会在初始化阶段抛出。
-        public CombatSession(CombatConfig config, IEnumerable<RuleSpec> rules = null,
+        public CombatSession(CombatConfig config, Func<string, StatusDefinition> getStatusDefinition, IEnumerable<RuleSpec> rules = null,
                              CombatHandlers handlers = null)
         {
-            if (config == null || config.turnLimit < 1 || config.enemyPattern.Count == 0)
+            if (config == null || config.roundLimit < 1 || config.enemyPattern.Count == 0)
                 throw new ArgumentException("Incomplete combat config");
             this.config = config;
             Health = new DamageResolver(this);
-            Statuses = new StatusResolver(this);
+            Statuses = new StatusResolver(this, getStatusDefinition);
             Handlers = handlers ?? new CombatHandlers();
             this.rules = rules == null ? new List<RuleSpec>() : new List<RuleSpec>(rules);
             Player = new CombatUnit(UnitId.Player, config.playerHP);
@@ -165,78 +165,69 @@ namespace RewriteRules.Battle
         // 每场仅可调用一次。返回首回合开场批次，开场规则也可能直接决定胜负。
         public CombatBatch Begin()
         {
-            if (Turn != 0)
-                throw new InvalidOperationException("Already started");
-            batch = new CombatBatch();
-            StartTurn();
-            return FinishBatch();
+            if(Round != 0) throw new InvalidOperationException("Already started"); //防止重复初始化
+
+            Phase = CombatPhase.Resolving; //进入战斗结算
+            batch = new CombatBatch(); //创建开场战斗记录
+            AdvanceToPlayerChoice();//推进到玩家第一次能操作时
+            return FinishBatch(); //将开场结算交给表现层
         }
 
-        // 尝试用 choiceToken 提交 skillId。请求失效时返回 false，result 为空，回合不推进。
-        // 成功时返回 true，result 包含玩家、仍能行动的敌方以及可能发生的下一回合开场事件。
+        //尝试执行玩家提交的操作
         public bool TryAct(string skillId, long choiceToken, out CombatBatch result)
         {
             result = null;
-            if (choiceToken != ChoiceToken || !CanUse(skillId))
-                return false;
-            Phase = CombatPhase.Resolving;
-            batch = new CombatBatch();
-            if (!Statuses.Skip(Player))
-                SkillResolver.Resolve(this, Skill(skillId), UnitId.Player);
-            if (Outcome == CombatOutcome.Playing)
-            {
-                // 敌方行动前清掉其旧盾，再执行本回合已排程的招式，查看预告不会重新选招。
-                Enemy.Shield = 0;
-                DamageResolver.SyncShield(Enemy, "turn.cleanup");
-                if (!Statuses.Skip(Enemy))
-                    SkillResolver.Resolve(this, ScheduledEnemy, UnitId.Enemy);
-            }
-            if (Outcome == CombatOutcome.Playing)
-            {
-                // 最后一回合仍允许双方完成行动。双方都存活才检查超时，已产生的胜负优先。
-                if (Turn >= config.turnLimit)
-                    Commit(CombatOutcome.Lost);
-                else
-                    StartTurn();
-            }
-            result = FinishBatch();
+            //拒绝过期请求或无法使用的技能
+            if(choiceToken != ChoiceToken || !CanUse(skillId)) return false;
+
+            Phase = CombatPhase.Resolving; //进入结算状态
+            batch = new CombatBatch(); //创建结算记录
+
+            SkillResolver.Resolve(this, Skill(skillId), UnitId.Player);//执行技能
+
+            ResolveEnemyTurn(); //执行敌人回合
+
+            EndRound(); //结算回合
+            AdvanceToPlayerChoice(); //推进到玩家下一次能操作时
+
+            result = FinishBatch(); //保存结算结果
             return true;
+
         }
 
         // 写入批次最终战果与回合号，交出当前批次并解除会话对它的写入引用。
         CombatBatch FinishBatch()
         {
             batch.Outcome = Outcome;
-            batch.Turn = Turn;
+            batch.Round = Round;
             var result = batch;
             batch = null;
             return result;
         }
 
-        // 推进回合，按循环排程敌招，清理玩家旧盾，再单独结算回合开始规则。
-        void StartTurn()
+        // 自动推进战斗，直到玩家可以操作或战斗结束
+        void AdvanceToPlayerChoice()
         {
-            Turn++;
-            Statuses.UpdateResistance(Player);
-            Statuses.UpdateResistance(Enemy);
-            ScheduledEnemy = config.enemyPattern[(Turn - 1) % config.enemyPattern.Count];
-            Player.Shield = 0;
-            DamageResolver.SyncShield(Player, "turn.cleanup");
-            long root = NewRoot();
-            Record("turn.started", UnitId.Player, UnitId.Player, 0, root, -1);
-            Record("turn.started", UnitId.Enemy, UnitId.Enemy, 0, root, -1);
-            Statuses.TickPoison(Player, root);
-            if (Outcome == CombatOutcome.Playing)
-                Statuses.TickPoison(Enemy, root);
-            Chain();
-            // 防护覆盖敌方整次行动和紧接的回合开始伤害，到下次选择前失效。
-            Player.Statuses.RemoveAll(x => x.id == "prepare.guard");
-            Enemy.Statuses.RemoveAll(x => x.id == "prepare.guard");
-            // 开场规则未造成败退时才发放新的选择编号，防止终局后又开放输入。
-            if (Outcome == CombatOutcome.Playing)
+            while(Outcome == CombatOutcome.Playing)
             {
-                ChoiceToken++;
-                Phase = CombatPhase.Choosing;
+                Round++;
+                //计算并确认敌人意图
+                int skillIndex = (Round - 1) % config.enemyPattern.Count;
+                ScheduledEnemy = config.enemyPattern[skillIndex];
+
+                bool canAct = BeginUnitTurn(Player);
+                if (canAct)
+                {
+                    ChoiceToken++; //生成新的操作编号
+                    Phase = CombatPhase.Choosing; //进入选择阶段
+                    return;
+                }
+                if(Outcome != CombatOutcome.Playing) return;
+
+                ResolveEnemyTurn(); 
+
+                EndRound();
+
             }
         }
 
@@ -307,6 +298,38 @@ namespace RewriteRules.Battle
             Outcome = outcome;
             OutcomeCommits++;
             Phase = CombatPhase.Finished;
+        }
+
+        private bool BeginUnitTurn(CombatUnit unit)
+        {
+            long root = NewRoot(); //创建独立结算根
+            Record("turn.started", unit.Id, unit.Id, 0, root, -1); //记录回合开始
+            Chain(); //执行回合开始类活字规则
+            if(Outcome != CombatOutcome.Playing) return false;
+
+            bool skipAction = Statuses.ResolveTurnStartStatuses(unit); //执行状态，返回跳过标记
+            unit.Statuses.RemoveAll(x => x.statusId == "prepare.guard"); //移除整备防护
+
+            return !skipAction && Outcome == CombatOutcome.Playing; //战斗继续且未被眩晕
+        }
+
+        private void ResolveEnemyTurn()
+        {
+            if(Outcome != CombatOutcome.Playing) return;
+
+            bool canAct = BeginUnitTurn(Enemy);
+
+            if(!canAct) return;
+            SkillResolver.Resolve(this, ScheduledEnemy, UnitId.Enemy); //执行敌方技能
+        }
+
+        private void EndRound()
+        {
+            if (Outcome != CombatOutcome.Playing) return;
+            if(Round >= config.roundLimit)
+            {
+                Commit(CombatOutcome.Lost);
+            }
         }
     }
 }

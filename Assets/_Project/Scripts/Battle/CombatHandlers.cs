@@ -54,7 +54,7 @@ namespace RewriteRules.Battle
                                               (e.SkillId == "attack.basic" || e.SkillId == "enemy.basic"));
             Effects.Add("strike", (c, u, n) => c.Session.Health.Strike(c, u, n, drain: false));
             Effects.Add("drain", (c, u, n) => c.Session.Health.Strike(c, u, n, drain: true));
-            foreach (var id in new[] { "stun", "cleanse", "boost", "poison" })
+            foreach (var id in new[] { "stun", "cleanse", "dispel", "boost", "poison"})
             {
                 string key = id;
                 Effects.Add(key, (c, u, n) => c.Session.Statuses.Apply(key, c, u, n));

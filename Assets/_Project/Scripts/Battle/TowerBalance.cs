@@ -45,7 +45,7 @@ namespace RewriteRules.Battle
             var config = new CombatConfig
             {
                 playerHP = playerHP,
-                turnLimit = turnLimit,
+                roundLimit = turnLimit,
                 skills = skills.ConvertAll(CopySkill),
                 actionSlots = new List<string>(actionSlots)
             };

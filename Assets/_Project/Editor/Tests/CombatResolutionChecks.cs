@@ -23,7 +23,7 @@ namespace RewriteRules.Tests
         static CombatConfig Config()
         {
             return new CombatConfig {
-                playerHP=10,enemyHP=100,turnLimit=15,
+                playerHP=10,enemyHP=100,roundLimit=15,
                 skills=new List<SkillSpec> {
                     // 测试整备只回复生命，护盾由首条测试规则提供。若技能自带护盾，交换规则后仍可能命中基础事件。
                     Skill("prepare",Effect("life.restore","player",2)),
@@ -44,7 +44,7 @@ namespace RewriteRules.Tests
         { return new RuleSpec {triggerObject=who,condition=condition,skillId=skill,effect=Effect(effect,target,amount)}; }
         // 用可选配置 c 和有序规则 rules 建立会话并执行开场，返回可供断言的实例。
         static CombatSession Begin(CombatConfig c=null,params RuleSpec[] rules)
-        { var s=new CombatSession(c??Config(),rules); s.Begin(); return s; }
+        { var s=new CombatSession(c??Config(), StatusCatalog.Current.Get, rules); s.Begin(); return s; }
         // 用会话 s 的当前选择编号提交 id，返回完整批次。预期合法的行动若遭拒绝，立即报告错误。
         static CombatBatch Act(CombatSession s,string id)
         { CombatBatch b; if(!s.TryAct(id,s.ChoiceToken,out b)) throw new Exception("Rejected test action "+id); return b; }
@@ -110,11 +110,16 @@ namespace RewriteRules.Tests
             }
             Require(s.Player.HP==17,"continuous prepare loses ground");
             TowerFloors.Configure(c,4);
-            s=Begin(c);Act(s,"prepare");
-            Require(s.Player.HP==36,"both hits halved");
+            s=Begin(c);
+            Act(s,"strike");
+            Require(s.Player.HP==32 && s.ScheduledEnemy.id=="enemy.double","double ready on turn 2");
+            var hits=Act(s,"prepare").Frames.Where(f=>f.Event.Type=="damage.resolved").ToArray();
+            Require(hits.Length==2 && hits.All(f=>f.Event.Amount==3) && s.Player.HP==31,"both hits halved");
             TowerFloors.Configure(c,3);
-            s=Begin(c);Act(s,"prepare");
-            Require(s.Player.HP==34,"odd damage rounds up");
+            s=Begin(c); Act(s,"strike"); Act(s,"strike");
+            Require(s.Player.HP==22 && s.ScheduledEnemy.id=="enemy.heavy","heavy ready on turn 3");
+            Act(s,"prepare");
+            Require(s.Player.HP==24,"odd damage rounds up");
         }
 
         // 配置资源跨场景共享，单场的修改必须留在副本里。
@@ -221,7 +226,9 @@ namespace RewriteRules.Tests
             Require(!new Workshop.FourTypeInventory(Workshop.PieceKind.Player,Workshop.PieceKind.Any,
                 Workshop.PieceKind.Attack,Workshop.PieceKind.Hurt).CanAssemble(),"missing result");
             var stock=Workshop.FourTypeInventory.Sample();
-            Require(stock.Count==15&&Enumerable.Range(0,15).Select(stock.Kind).Distinct().Count()==15,"15 distinct pieces");
+            int kindCount=Enum.GetValues(typeof(Workshop.PieceKind)).Length;
+            Require(stock.Count==kindCount && Enumerable.Range(0,stock.Count).Select(stock.Kind).Distinct().Count()==kindCount,
+                "sample contains every piece kind once");
             Require(!Workshop.FourTypeInventory.Accepts(0,Workshop.PieceKind.TriggerOpposite)
                 &&!Workshop.FourTypeInventory.Accepts(2,Workshop.PieceKind.Any),"target restrictions");
 
@@ -232,28 +239,47 @@ namespace RewriteRules.Tests
             int rolls=0;
             s.StunRoll=()=>{rolls++;return .49;};
             Act(s,"prepare");
-            Require(s.Player.HP==100&&rolls==1&&s.Enemy.Statuses.Any(x=>x.id=="resist"&&x.remainingTurns==2),"stun skips and grants resistance");
+            Require(s.Player.HP==100 && rolls==0 && s.Enemy.Statuses.Any(x=>x.statusId=="resist" && x.remainingTurns==2),
+                "first enemy stun grants two turns before any resistance roll");
             Act(s,"prepare");
-            Require(s.Player.HP==90&&rolls==2,"second resistance roll");
+            Require(s.Player.HP==90 && rolls==1 && s.Enemy.Statuses.Any(x=>x.statusId=="resist" && x.remainingTurns==1),
+                "first resisted attempt on second enemy turn");
             Act(s,"prepare");
-            Require(s.Player.HP==82&&rolls==2&&s.Enemy.Statuses.Any(x=>x.id=="stun"),"expires after two turns");
+            Require(s.Player.HP==82 && rolls==2 && !s.Enemy.Statuses.Any(x=>x.statusId=="resist"),
+                "resistance expires after two enemy starts");
+            Act(s,"prepare");
+            Require(s.Player.HP==84 && rolls==2 && s.Enemy.Statuses.Any(x=>x.statusId=="resist" && x.remainingTurns==2),
+                "fourth turn stun skips again without another roll");
             s=Begin(c,stun); s.StunRoll=()=>.5;
             Act(s,"prepare"); Act(s,"prepare");
             Require(s.Player.HP==100,"50 percent boundary allows stun during resistance");
             TowerFloors.Configure(c,2);
-            s=Begin(c); Act(s,"strike");
-            Require(s.Enemy.HP==33&&s.Player.HP==92&&s.ScheduledEnemy.id=="enemy.basic","drain and cooldown");
+            s=Begin(c);
+            Require(s.ScheduledEnemy.id=="enemy.basic","drain starts on cooldown");
+            Act(s,"strike"); Act(s,"strike");
+            Require(s.Enemy.HP==24 && s.Player.HP==84 && s.ScheduledEnemy.id=="enemy.drain","drain ready on turn 3");
+            Act(s,"strike");
+            Require(s.Enemy.HP==23 && s.Player.HP==76 && s.ScheduledEnemy.id=="enemy.basic","drain and cooldown");
             TowerFloors.Configure(c,3);
-            s=Begin(c); Act(s,"strike"); Require(s.Player.HP==85,"heavy hit");
+            s=Begin(c); Act(s,"strike"); Act(s,"strike"); Act(s,"strike");
+            Require(s.Player.HP==65,"two basic hits then heavy hit");
             TowerFloors.Configure(c,4);
             s=Begin(c,Rule("player","hurt","life.lose","enemy",3)); Act(s,"strike");
-            Require(s.Player.HP==88&&s.Enemy.HP==19,"two 6-point hits each trigger 3 recoil");
+            Require(s.Player.HP==90 && s.Enemy.HP==22,"one basic hit triggers one recoil");
+            Act(s,"strike");
+            Require(s.Player.HP==78 && s.Enemy.HP==11,"two 6-point hits each trigger 3 recoil");
             TowerFloors.Configure(c,5);
-            s=Begin(c); Act(s,"prepare"); Act(s,"prepare");
-            Require(s.Player.HP==56&&!s.Player.Statuses.Any(x=>x.id=="poison"),"two poison ticks and reduced healing");
+            s=Begin(c);
+            for(int i=0;i<3;i++) Act(s,"strike");
+            Require(s.Player.HP==55 && s.ScheduledEnemy.id=="enemy.mist","mist ready on turn 4");
+            Act(s,"prepare");
+            Require(s.Player.HP==42 && s.Player.Statuses.Any(x=>x.statusId=="poison" && x.remainingTurns==1),"first poison tick");
+            Act(s,"prepare");
+            Require(s.Player.HP==13&&!s.Player.Statuses.Any(x=>x.statusId=="poison"),"two poison ticks and reduced healing");
             s=Begin(c,Rule("player","changed","cleanse","player",0));
+            for(int i=0;i<3;i++) Act(s,"strike");
             Act(s,"prepare"); Act(s,"prepare");
-            Require(s.Player.HP==72,"cleanse stops remaining tick");
+            Require(s.Player.HP==29 && !s.Player.Statuses.Any(x=>x.statusId=="poison"),"cleanse stops remaining tick");
             c=Config(); c.enemyPattern[0].effects.Add(Effect("damage","player",3));
             s=Begin(c,Rule("player","hurt","life.lose","enemy",3)); Act(s,"shield");
             Require(s.Enemy.HP==100,"shield-only hit ignored");
@@ -295,8 +321,121 @@ namespace RewriteRules.Tests
             CheckCatalog();
         }
 
+        // 用临时定义隔离各叠加模式。第2回合达到上限，第二次施毒后不会再进入下一次毒伤结算。
+        static void CheckStackModes()
+        {
+            foreach (StackMode mode in Enum.GetValues(typeof(StackMode)))
+            {
+                var config = Config();
+                config.playerHP = 100;
+                config.enemyAttack = 10;
+                config.roundLimit = 2;
+                config.enemyPattern[0] = Skill("first", Effect("poison", "player", 50));
+                config.enemyPattern.Add(Skill("second", Effect("poison", "player", 80)));
+                var definition = new StatusDefinition { id = "poison", stackMode = mode };
+                var session = new CombatSession(config, id => id == "poison" ? definition : StatusCatalog.Current.Get(id));
+                session.Begin();
+                Act(session, "strike");
+                var list = session.Player.Statuses;
+                var first = list.Single(x => x.statusId == "poison");
+                Require(first.amount == 5 && first.remainingTurns == 1 && first.instanceId > 0,
+                    "first poison before " + mode);
+                Act(session, "strike");
+                var poisons = list.Where(x => x.statusId == "poison").ToArray();
+                if (mode == StackMode.Independent)
+                {
+                    Require(poisons.Length == 2 && ReferenceEquals(first, poisons[0]) &&
+                        first.amount == 5 && first.remainingTurns == 1 &&
+                        poisons[1].amount == 8 && poisons[1].remainingTurns == 2 &&
+                        poisons[1].instanceId != first.instanceId, "independent instances in application order");
+                    continue;
+                }
+                var current = poisons.Single();
+                bool replace = mode == StackMode.Replace;
+                Require(replace ? current.instanceId != first.instanceId : ReferenceEquals(first, current),
+                    "instance identity " + mode);
+                int expectedAmount = replace ? 8 : mode == StackMode.AddValue ? 13 : 5;
+                int expectedTurns = replace || mode == StackMode.Refresh ? 2 : mode == StackMode.AddDuration ? 3 : 1;
+                Require(current.amount == expectedAmount && current.remainingTurns == expectedTurns,
+                    "amount and duration " + mode);
+            }
+        }
+
+        // 每个用例都通过公开的战斗入口推进，检查真实事件顺序与输入资格。
+        static void CheckUnitTurns()
+        {
+            var config = Config();
+            config.enemyAttack = 10;
+            config.playerHP = 42;
+            var first = Rule("player", "turn.started", "poison", "player", 50);
+            var second = Rule("player", "turn.started", "poison", "player", 80);
+            var recoil = Rule("player", "life.lost", "life.lose", "enemy", 3);
+            var session = new CombatSession(config, StatusCatalog.Current.Get, new[] { first, second, recoil });
+            var opening = session.Begin();
+            var events = opening.Frames.Select(frame => frame.Event).ToArray();
+            Require(events.Count(e => e.Type == "turn.started") == 1 &&
+                events.First().Affected == UnitId.Player, "opening only starts player turn");
+            var hits = events.Where(e => e.Type == "damage.resolved").ToArray();
+            Require(hits.Length == 2 && hits[0].Amount == 5 && hits[1].Amount == 8 &&
+                hits[0].RootActionId != hits[1].RootActionId, "two ordered poison roots at turn start");
+            Require(session.Player.HP == 29 && session.Enemy.HP == 94 &&
+                hits.All(hit => events.Count(e => e.SourceRule == 2 && e.RootActionId == hit.RootActionId) == 1),
+                "each poison triggers its own recoil");
+            Require(session.Player.Statuses.Count(x => x.statusId == "poison" && x.remainingTurns == 1) == 2,
+                "both new poisons tick immediately");
+            var starts = Act(session, "strike").Frames.Where(f => f.Event.Type == "turn.started")
+                .Select(f => f.Event.Affected);
+            Require(starts.SequenceEqual(new[] { UnitId.Enemy, UnitId.Player }), "enemy starts after input, then player");
+
+            session = Begin(config, first, second, Rule("player", "turn.started", "cleanse", "player", 0));
+            Require(session.Player.HP == 42 && session.Player.Statuses.Count == 0, "turn cleanse precedes status snapshot");
+            session = Begin(config, first, second, Rule("player", "life.lost", "cleanse", "player", 0));
+            Require(session.Player.HP == 37 && session.Player.Statuses.Count == 0, "cleanse cancels later snapshot entries");
+            session = Begin(config, first, Rule("player", "life.lost", "poison", "player", 80));
+            Require(session.Player.HP == 37 && session.Player.Statuses.Any(x => x.amount == 8 && x.remainingTurns == 2),
+                "new poison added during tick waits for next turn");
+
+            config = Config();
+            config.playerHP = 42;
+            config.enemyAttack = 10;
+            config.enemyPattern[0] = Skill("stun.poison", Effect("stun","player",1), Effect("poison","player",50));
+            config.enemyPattern.Add(Skill("enemy.idle"));
+            session = Begin(config);
+            long oldToken = session.ChoiceToken;
+            var skipped = Act(session, "strike");
+            Require(session.Round == 3 && session.ChoiceToken == oldToken + 1 && session.CanUse("strike"),
+                "stunned player auto-skips without issuing a choice token");
+            Require(session.Player.HP == 32 && skipped.Frames.Count(f => f.Event.Type == "action.skipped") == 1 &&
+                session.Player.Statuses.Any(x => x.statusId == "resist" && x.remainingTurns == 1),
+                "stun allows both poison ticks and resistance starts after snapshot");
+            Require(!session.TryAct("strike", oldToken, out _), "stale input rejected after skip");
+
+            config = Config();
+            config.enemyAttack = 10;
+            config.playerHP = 42;
+            config.skills[0] = Skill("prepare", Effect("prepare.guard", "player", 50));
+            config.enemyPattern[0] = Skill("mist", Effect("poison", "player", 100));
+            config.enemyPattern.Add(Skill("enemy.idle"));
+            session = Begin(config);
+            Act(session, "prepare");
+            Require(session.Player.HP == 37 && !session.Player.Statuses.Any(x => x.statusId == "prepare.guard"),
+                "guard covers next poison then expires");
+            Act(session, "strike");
+            Require(session.Player.HP == 27, "second poison no longer guarded");
+
+            config = Config();
+            config.enemyAttack = 10;
+            config.playerHP = 5;
+            session = new CombatSession(config, StatusCatalog.Current.Get, new[] { first, second });
+            opening = session.Begin();
+            Require(session.Outcome == CombatOutcome.Lost && session.ChoiceToken == 0 &&
+                opening.Frames.Count(f => f.Event.Type == "damage.resolved") == 1, "lethal first poison stops remaining ticks");
+        }
+
         static void CheckCombat()
         {
+            CheckUnitTurns();
+            CheckStackModes();
             // 先自伤 3 点，再由整备回复 2 点，最后一条规则最多只能再回 1 点，借此检查实际回复量。
             var s=Begin(null,Chain()); Act(s,"wound"); var b=Act(s,"prepare");
             Require(s.Enemy.HP==96&&s.Player.HP==10,"ordered chain and actual trigger opposite");
@@ -323,6 +462,17 @@ namespace RewriteRules.Tests
             Require(b.Frames.Count(f=>f.Event.SourceRule==2)==1,"two upstream life losses fire downstream once per root");
             b=Act(s,"prepare"); Require(b.Frames.Count(f=>f.Event.SourceRule==2)==1,"limit resets next root");
             CheckMultiHit();
+            var shieldConfig=Config();
+            shieldConfig.enemyPattern[0]=Skill("enemy.hit",Effect("damage","player",1));
+            var shieldSession=Begin(shieldConfig);
+            Act(shieldSession,"shield");
+            var initialShield=shieldSession.Player.Statuses.Single(x=>x.statusId=="shield");
+            Require(initialShield.IsPermanent && initialShield.instanceId>0 && shieldSession.Player.Shield==2,
+                "shield survives next turn with remaining amount");
+            Act(shieldSession,"shield");
+            var updatedShield=shieldSession.Player.Statuses.Single(x=>x.statusId=="shield");
+            Require(ReferenceEquals(initialShield,updatedShield) && shieldSession.Player.Shield==4,
+                "adding and absorbing preserve the shield instance");
             // 两个槽都能继续产生同类事件，检查是否出现自触发或向上重扫。
             s=Begin(null,
                 Rule("player","shield.gained","shield.add","player",2),
@@ -361,14 +511,14 @@ namespace RewriteRules.Tests
             Require(s.Outcome==CombatOutcome.Lost&&s.Player.HP==0,"no revival after atomic defeat");
             // 回合开始规则可以直接获胜，此时不得开放第一次玩家选择。
             s=Begin(null,Rule("player","turn.started","life.lose","enemy",100));
-            Require(s.Outcome==CombatOutcome.Won&&s.Turn==1&&!s.CanUse("strike"),"turn start rules resolve before choice");
+            Require(s.Outcome==CombatOutcome.Won&&s.Round==1&&!s.CanUse("strike"),"turn start rules resolve before choice");
             // 用两招循环检查首回合及下一回合的排程时点。
             c=Config();c.enemyPattern.Add(Skill("enemy.second"));
             s=Begin(c);Require(s.ScheduledEnemy.id=="enemy.idle","intent scheduled at first turn start");
             Act(s,"prepare"); Require(s.ScheduledEnemy.id=="enemy.second","next scheduled action determined before choice");
             // 将回合上限缩短为 1，验证双方存活时按配置判定超时。
-            c=Config();c.turnLimit=1;s=Begin(c);Act(s,"prepare");
-            Require(s.Outcome==CombatOutcome.Lost&&s.Turn==1,"configured turn limit preserved");
+            c=Config();c.roundLimit=1;s=Begin(c);Act(s,"prepare");
+            Require(s.Outcome==CombatOutcome.Lost&&s.Round==1,"configured turn limit preserved");
             // 尝试将相对对象放入第一格，预期初始化时即被拒绝。
             bool invalid=false;
             try { Begin(null,Rule("opponent","life.lost","life.restore","player",2)); } catch(ArgumentException) { invalid=true; }
@@ -379,7 +529,7 @@ namespace RewriteRules.Tests
             handlers.Objects.Add("same",u=>u);
             handlers.Conditions.Add("custom",(e,r)=>e.Type=="skill.used"&&e.SkillId=="prepare");
             handlers.Effects.Add("custom.shield",(context,u,n)=>context.Session.AddShield(context,u,n));
-            s=new CombatSession(Config(),new[]{Rule("any","custom","custom.shield","same",2)},handlers);s.Begin();b=Act(s,"prepare");
+            s=new CombatSession(Config(), StatusCatalog.Current.Get, new[]{Rule("any","custom","custom.shield","same",2)},handlers);s.Begin();b=Act(s,"prepare");
             Require(b.Frames.Any(f=>f.Event.Type=="shield.gained"&&f.Event.Amount==2),"condition object and effect handlers extend independently");
             // 玩家自伤和敌方攻击在同一回合内分别造成失血。两次根行动应各触发一次同一规则。
             c=Config();c.enemyPattern[0]=Skill("enemy.hit",Effect("damage","player",1));
@@ -389,7 +539,7 @@ namespace RewriteRules.Tests
             // 同一根行动先让我方失血再让敌方失血。按最早事件解析对方时应给敌方加盾。
             c=Config();c.skills.Add(Skill("both",Effect("life.lose","player",1),Effect("life.lose","enemy",1)));c.actionSlots.Add("both");
             handlers=new CombatHandlers();handlers.TriggerObjects.Add("any",u=>true);
-            s=new CombatSession(c,new[]{Rule("any","life.lost","shield.add","opponent",1)},handlers);s.Begin();b=Act(s,"both");
+            s=new CombatSession(c, StatusCatalog.Current.Get, new[]{Rule("any","life.lost","shield.add","opponent",1)},handlers);s.Begin();b=Act(s,"both");
             Require(b.Frames.Single(f=>f.Event.SourceRule==0).Event.Affected==UnitId.Enemy,"earliest matching event binds trigger context");
             // 敌人自己造成自身失血时，其对方仍是玩家，验证相对目标不依赖伤害来源。
             c=Config();c.enemyPattern[0]=Skill("enemy.self",Effect("life.lose","enemy",1));

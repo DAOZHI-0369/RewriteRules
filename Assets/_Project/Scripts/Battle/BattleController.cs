@@ -207,10 +207,10 @@ namespace RewriteRules.Battle
             playback=null; presenting=false;
             ruleView.Light(-1);
             hud.SetHP(Session.Player.HP,Session.Player.MaxHP,Session.Enemy.HP,Session.Enemy.MaxHP,false);
-            hud.SetStatuses(Statuses(Session.Player),Statuses(Session.Enemy));
+            hud.SetStatuses(BuildStatusViews(Session.Player),BuildStatusViews(Session.Enemy));
             hud.enemyName.text=TowerFloors.NameAt(RunFlow.Run.Floor)+Summary(Session.Enemy);
             hud.playerName.text="校字工"+Summary(Session.Player);
-            hud.SetRound(RunFlow.Run.Floor+"F · 铸字间",Session.Turn);
+            hud.SetRound(RunFlow.Run.Floor+"F · 铸字间",Session.Round);
             UpdateIntent(); RefreshActions();
             if(Session.Outcome!=CombatOutcome.Playing)
             {
@@ -224,18 +224,35 @@ namespace RewriteRules.Battle
         {
             string result="";
             foreach(var s in unit.Statuses)
-                switch(s.id)
+                switch(s.statusId)
                 {
                     case "stun": result+=" 晕"; break;
                     case "resist": result+=" 抗晕"+s.remainingTurns; break;
-                    case "boost": result+=" 攻+"+s.stacks; break;
+                    case "boost": result+=" 攻+"+s.amount; break;
                     case "poison": result+=" 毒"+s.remainingTurns; break;
                 }
             return result;
         }
-        static UnitStatus[] Statuses(CombatUnit unit)
+        static UnitStatus[] BuildStatusViews(CombatUnit unit)
         {
-            return unit.Statuses.ConvertAll(s=>new UnitStatus{statusId=s.id,sourceId=s.source,stacks=s.stacks,remainingTurns=s.remainingTurns}).ToArray();
+            return unit.Statuses.ConvertAll(status =>
+            {
+                //根据状态编号查找配置
+                StatusDefinition definition = StatusCatalog.Current.Get(status.statusId);
+                return new UnitStatus
+                {
+                    instanceId = status.instanceId, //实例编号
+                    statusId = status.statusId, //配置编号
+                    sourceId = status.sourceId, //来源编号
+                    displayName = definition.displayName, //显示名称
+                    description = definition.description.Replace("{n}", status.amount.ToString()), //显示描述
+                    statusType = definition.statusType, //状态类型
+                    canDispel = definition.canDispel, //可驱散
+                    amount = status.amount, //数值
+                    remainingTurns = status.remainingTurns, //剩余回合
+                    isPermanent = status.IsPermanent, //是否永久
+                };
+            }).ToArray();
         }
         // 对 source 单独授予或撤销预告权限。撤销一个来源时，其他有效来源仍可维持显示。
         public void SetIntentAccess(IntentAccessSource source,bool granted)
