@@ -49,12 +49,12 @@ namespace RewriteRules.BattleUI
         // playerFill 和 enemyFill 是双方血条填充图。statusButton 打开独立的状态查看入口。
         public Image playerFill, enemyFill;
         public Button statusButton;
+        [SerializeField] private GameObject statusPopup; //状态查看窗口
         // playerFloatAnchor 和 enemyFloatAnchor 分别定位双方头顶，floatingTemplate 为每次生命变化提供飘字模板。
         public RectTransform playerFloatAnchor, enemyFloatAnchor;
         public BattleHpFloat floatingTemplate;
-        // onSkillRequested 传递技能 ID，onStatusRequested 只通知查看状态，两个入口独立派发。
+        // onSkillRequested 传递技能 ID，
         public SkillRequest onSkillRequested = new SkillRequest();
-        public UnityEvent onStatusRequested = new UnityEvent();
         // playerStatuses 和 enemyStatuses 分别缓存我方与敌方的状态数组，每次开战时重置。
         public UnitStatus[] playerStatuses = new UnitStatus[0], enemyStatuses = new UnitStatus[0];
         // previousPlayer、previousEnemy 保存上次显示的双方生命。hasHP 标记差值基准是否已建立，busy 记录行动键是否锁定。
@@ -71,10 +71,10 @@ namespace RewriteRules.BattleUI
                 var b = initialBindings[i];
                 BindAction(i, b.skillId, b.title, b.available);
             }
-            statusButton.onClick.AddListener(() => onStatusRequested.Invoke());
             BeginBattle();
         }
-
+        public bool IsStatusOpen => statusPopup.activeSelf; //返回状态查看窗口是否打开
+        
         // 给零基槽 slot 设置 id、title 和 enabled，同时替换派发回调并沿用当前忙碌状态。越界时抛出异常。
         public void BindAction(int slot, string id, string title, bool enabled)
         {

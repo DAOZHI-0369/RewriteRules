@@ -432,8 +432,50 @@ namespace RewriteRules.Tests
                 opening.Frames.Count(f => f.Event.Type == "damage.resolved") == 1, "lethal first poison stops remaining ticks");
         }
 
+        // 将施加与移除放在同一技能内，避免回合推进先消耗状态。
+        static void CheckStatusRemoval()
+        {
+            // 中毒参数为敌方攻击力百分比，100 攻时 1% 恰好造成 1 点伤害。
+            var config = Config();
+            config.enemyAttack = 100;
+            config.skills[0] = Skill("prepare",
+                Effect("poison","player",2), Effect("poison","player",3), Effect("stun","player",1),
+                Effect("shield.add","player",5), Effect("boost","player",2),
+                Effect("poison","enemy",1), Effect("shield.add","enemy",7), Effect("boost","enemy",3),
+                Effect("cleanse","player",0), Effect("cleanse","player",0), Effect("dispel","enemy",0));
+            var session = Begin(config);
+            var frames = Act(session,"prepare").Frames;
+            var cleanses = frames.Where(f => f.Event.Type == "cleanse").ToArray();
+            Require(cleanses.Length == 2 && cleanses[0].Event.Amount == 3 && cleanses[1].Event.Amount == 0,
+                "cleanse counts both poisons and stun, repeated cleanse clears zero");
+            Require(cleanses[0].PlayerShield == 5 && cleanses[0].EnemyShield == 7 &&
+                session.Player.Statuses.Select(x => x.statusId).SequenceEqual(new[]{"shield","boost"}),
+                "cleanse preserves buffs and other unit");
+            var dispel = frames.Single(f => f.Event.Type == "dispel");
+            Require(dispel.Event.Affected == UnitId.Enemy && dispel.Event.Amount == 2 &&
+                dispel.EnemyShield == 0 && dispel.PlayerShield == 5, "dispel removes only target shield and boost");
+            Require(session.Enemy.Statuses.Single().statusId == "poison" && session.Enemy.HP == 99,
+                "dispel leaves poison active");
+
+            // 使用独立定义，避免修改项目中的状态配置。
+            var protectedPoison = new StatusDefinition { id="poison", statusType=StatusType.Debuff, canDispel=false };
+            var neutral = new StatusDefinition { id="boost", statusType=StatusType.Neutral, canDispel=true };
+            config = Config();
+            config.skills[0] = Skill("prepare", Effect("poison","player",1), Effect("boost","player",2),
+                Effect("cleanse","player",0), Effect("dispel","player",0));
+            session = new CombatSession(config, id => id == "poison" ? protectedPoison :
+                id == "boost" ? neutral : StatusCatalog.Current.Get(id));
+            session.Begin();
+            frames = Act(session,"prepare").Frames;
+            Require(frames.Single(f => f.Event.Type == "cleanse").Event.Amount == 0 &&
+                frames.Single(f => f.Event.Type == "dispel").Event.Amount == 0 &&
+                session.Player.Statuses.Select(x => x.statusId).SequenceEqual(new[]{"poison","boost"}),
+                "protected debuff and neutral survive both removal effects");
+        }
+
         static void CheckCombat()
         {
+            CheckStatusRemoval();
             CheckUnitTurns();
             CheckStackModes();
             // 先自伤 3 点，再由整备回复 2 点，最后一条规则最多只能再回 1 点，借此检查实际回复量。

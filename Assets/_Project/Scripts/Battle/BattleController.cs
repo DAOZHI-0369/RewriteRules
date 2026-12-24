@@ -125,12 +125,12 @@ namespace RewriteRules.Battle
             // 核心可能已经进入下一回合，界面仍须等上一批播放结束才允许操作。
             bool ready=!presenting&&Session.Outcome==CombatOutcome.Playing;
             ruleView.SetReady(ready);
-            hud.SetBusy(!ready||ruleView.Modal);
+            hud.SetBusy(!ready||IsModalOpen);
         }
         // 接收按钮派发的稳定技能 ID。播放期间直接忽略，核心拒绝时也不启动播放。
         public void Submit(string skillId)
         {
-            if(presenting||Session==null||ruleView.Modal) return;
+            if(presenting||Session==null||IsModalOpen) return;
             CombatBatch result;
             if(!Session.TryAct(skillId,Session.ChoiceToken,out result)) return;
             LastBatch=result;
@@ -277,5 +277,7 @@ namespace RewriteRules.Battle
             notified=true; hud.SetBusy(true); UpdateIntent();
             onBattleResolved.Invoke(Session.Outcome);
         }
+
+        private bool IsModalOpen => ruleView.Modal || hud.IsStatusOpen;
     }
 }
